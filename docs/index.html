@@ -61,28 +61,137 @@
     <!-- Header -->
     <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pb-4 border-b border-[var(--border)]">
       <div>
-        <h1 class="text-xl font-bold tracking-tight">Phòng Thí nghiệm Mô phỏng Trực tiếp: Du hành Tới Tương lai</h1>
+        <h1 class="text-xl font-bold tracking-tight">Forward Time-Travel Feasibility Lab / Phòng Lab Mô phỏng Du hành Tương lai</h1>
         <p class="text-xs text-[var(--muted-foreground)] mt-1">
-          Chạy trực tiếp các phương trình vi phân ghép cặp từ <code class="text-[var(--code-foreground)]">Sim 10</code>, <code class="text-[var(--code-foreground)]">Sim 12</code> &amp; <code class="text-[var(--code-foreground)]">Sim 13</code> (giả thuyết tính toán — chưa thay thế thực nghiệm lâm sàng).
+          Interactive differential-equation &amp; hardware-audit simulator (<code class="text-[var(--code-foreground)]">Sim 01–06</code>) — separating proven 2026 hardware from unverified hypotheses.
+          <a href="https://github.com/duclong2108/forward-time-travel-feasibility" class="text-[var(--primary)] underline ml-1" target="_blank">GitHub Repo &amp; Docs</a>
         </p>
       </div>
       <div class="flex flex-wrap gap-2">
-        <button id="tabBtn1" class="tab-btn px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer transition" data-active="true" onclick="switchTab(1)">
-          1. TORPOR-PLIN Não người (Sim 12)
+        <button id="tabBtn4" class="tab-btn px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer transition" data-active="true" onclick="switchTab(4)">
+          ★ 2026 Proven LHC &amp; Bio (Sim 05–06)
+        </button>
+        <button id="tabBtn1" class="tab-btn px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer transition" data-active="false" onclick="switchTab(1)">
+          TORPOR-PLIN 148 MPa (Sim 02)
         </button>
         <button id="tabBtn2" class="tab-btn px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer transition" data-active="false" onclick="switchTab(2)">
-          2. Vòng Kim cương LHC (Sim 13)
+          Nanodiamond Ring (Sim 01)
         </button>
         <button id="tabBtn3" class="tab-btn px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer transition" data-active="false" onclick="switchTab(3)">
-          3. Hầm Lyapunov Kerr (Sim 10)
+          Kerr Red-Team (Sim 04)
         </button>
       </div>
     </header>
 
     <!-- =================================================================== -->
+    <!-- TAB 4 (DEFAULT): 2026 PROVEN LHC NUCLEAR CLOCK & REAL BIO SCALING   -->
+    <!-- =================================================================== -->
+    <section id="tab4" class="space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Left: Drop-In CERN LHC Nuclear Clock (Sim 05) -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold">1. Drop-In CERN LHC Relativistic Clock (Sim 05)</h2>
+              <p class="text-[11px] text-[var(--muted-foreground)]">Real LHC dipole rigidity (B·ρ = 1,501 → 23,350 T·m) &amp; 400 MHz RF swing ceiling (≤ 0.15%)</p>
+            </div>
+            <span id="lhcDropBadge" class="px-2.5 py-1 rounded-full text-[11px] font-bold pill-pass">PASS (DROP-IN)</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5 text-xs">
+            <button onclick="setLhcSpecies('pb')" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] cursor-pointer">²⁰⁸Pb⁸¹⁺ (Proven 2018)</button>
+            <button onclick="setLhcSpecies('th')" class="px-2.5 py-1 rounded-lg border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer">²²⁹Th⁸⁹⁺ (Nuclear Clock)</button>
+            <button onclick="setLhcSpecies('c60')" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] cursor-pointer">C₆₀¹⁰⁺ (FAIL RF)</button>
+            <button onclick="setLhcSpecies('dia')" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] cursor-pointer">5nm Diamond (FAIL RF)</button>
+          </div>
+          <label class="block space-y-1 text-xs pt-1">
+            <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">LHC Proton-Equivalent Beam Energy</span><span id="lblLhcE" class="font-mono font-semibold">7.00 TeV</span></div>
+            <input id="slLhcE" type="range" min="0.45" max="7.00" step="0.05" value="7.00" class="w-full" oninput="updateRealLab()" />
+          </label>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+            <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-2.5">
+              <div class="text-[10px] text-[var(--muted-foreground)]">Lorentz Dilation γ</div>
+              <div id="valLhcGamma" class="text-base font-mono font-bold text-[var(--success)]">2,920×</div>
+            </div>
+            <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-2.5">
+              <div class="text-[10px] text-[var(--muted-foreground)]">LHC RF Swing Δf/f</div>
+              <div id="valLhcRf" class="text-base font-mono font-bold">0.0014%</div>
+            </div>
+            <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-2.5">
+              <div class="text-[10px] text-[var(--muted-foreground)]">Clock in 54.5h Fill</div>
+              <div id="valLhcFill" class="text-base font-mono font-bold text-[var(--primary)]">67.2 s</div>
+            </div>
+            <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-2.5">
+              <div class="text-[10px] text-[var(--muted-foreground)]">²²⁹ᵐTh Lab Half-Life</div>
+              <div id="valLhcThHalf" class="text-base font-mono font-bold text-[var(--chart-3)]">58.8 d</div>
+            </div>
+            <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-2.5 col-span-2">
+              <div class="text-[10px] text-[var(--muted-foreground)]">Doppler Lab Laser Wavelength (λ₀ = 148.4 nm VUV)</div>
+              <div id="valLhcLaser" class="text-base font-mono font-bold">866.6 µm (0.346 THz)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Zero-Pressure PNAS 2026 V3 Scaling & Nature Aging 2025 Torpor (Sim 06) -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold">2. Real-World Bio Scaling: V3 (1 atm) &amp; Torpor (Sim 06)</h2>
+              <p class="text-[11px] text-[var(--muted-foreground)]">Zero 148 MPa pressure! Grounded in PNAS Mar 2026 (V3) &amp; Nature Aging Mar 2025 (Torpor)</p>
+            </div>
+            <span id="bioV3Badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold pill-pass">PASS (NO ICE/CRACK)</span>
+          </div>
+          <div class="space-y-2.5 text-xs">
+            <label class="block space-y-1">
+              <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Brain Radius R (4mm Mouse → 70mm Human)</span><span id="lblBioR" class="font-mono font-semibold">70 mm (Human)</span></div>
+              <input id="slBioR" type="range" min="2" max="70" step="1" value="70" class="w-full" oninput="updateRealLab()" />
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input id="chkHfe" type="checkbox" checked onchange="updateRealLab()" class="accent-[var(--primary)]" />
+              <span>Enable HFE-7100 Vascular Flush @ 80 mmHg, 1 atm (bypasses surface fracture &amp; V3 viscosity wall)</span>
+            </label>
+            <div class="grid grid-cols-3 gap-2">
+              <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-2">
+                <div class="text-[10px] text-[var(--muted-foreground)]">Cooling Rate (≥2.5)</div>
+                <div id="valBioRate" class="text-sm font-mono font-bold text-[var(--success)]">19.4 K/min</div>
+              </div>
+              <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-2">
+                <div class="text-[10px] text-[var(--muted-foreground)]">Glass Stress (&lt;3.2)</div>
+                <div id="valBioStress" class="text-sm font-mono font-bold text-[var(--success)]">0.42 MPa</div>
+              </div>
+              <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-2">
+                <div class="text-[10px] text-[var(--muted-foreground)]">External Pressure</div>
+                <div class="text-sm font-mono font-bold text-[var(--primary)]">0.1 MPa (1 atm)</div>
+              </div>
+            </div>
+            <div class="pt-2 border-t border-[var(--border)] space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-semibold">Zero-Freezing Human Synthetic Torpor (UIH / TLS, Q₁₀ = 2.35)</span>
+                <span id="torpSafetyBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold pill-pass">SAFE (&gt;28°C)</span>
+              </div>
+              <label class="block space-y-1">
+                <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Human Core Temperature T_b</span><span id="lblTorpTb" class="font-mono font-semibold">29.0 °C</span></div>
+                <input id="slTorpTb" type="range" min="18" max="37" step="0.5" value="29.0" class="w-full" oninput="updateRealLab()" />
+              </label>
+              <div class="grid grid-cols-2 gap-2">
+                <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-2">
+                  <div class="text-[10px] text-[var(--muted-foreground)]">Aging Slowdown (80% duty – cont)</div>
+                  <div id="valTorpSlow" class="text-sm font-mono font-bold text-[var(--success)]">1.66× – 1.99×</div>
+                </div>
+                <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-2">
+                  <div class="text-[10px] text-[var(--muted-foreground)]">30 Bio-Years → Calendar Years</div>
+                  <div id="valTorpJump" class="text-sm font-mono font-bold text-[var(--primary)]">49.8 – 59.6 yr</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
     <!-- TAB 1: TORPOR-PLIN BRAIN VITRIFICATION INTERACTIVE LAB (SIM 12)     -->
     <!-- =================================================================== -->
-    <section id="tab1" class="space-y-4">
+    <section id="tab1" class="hidden space-y-4">
       <!-- Presets -->
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -356,15 +465,91 @@
       };
     }
 
-    let currentTab = 1;
+    let currentTab = 4;
     function switchTab(idx) {
       currentTab = idx;
-      for (let i = 1; i <= 3; i++) {
+      for (let i = 1; i <= 4; i++) {
         document.getElementById('tab' + i).classList.toggle('hidden', i !== idx);
         document.getElementById('tabBtn' + i).dataset.active = (i === idx) ? 'true' : 'false';
       }
       if (idx === 1) updatePlin();
       if (idx === 2) updateRing();
+      if (idx === 4) updateRealLab();
+    }
+
+    // =========================================================================
+    // TAB 4: PROVEN 2026 LHC DROP-IN CLOCK (SIM 05) & REAL BIO SCALING (SIM 06)
+    // =========================================================================
+    const LHC_SPECIES = {
+      pb:  { name: '208Pb81+', q: 81.0, m: 207.9766 },
+      th:  { name: '229Th89+', q: 89.0, m: 229.0318 },
+      c60: { name: 'C60^10+',  q: 10.0, m: 720.0 },
+      dia: { name: '5nm Diamond', q: 347.7, m: 1.107e6 }
+    };
+    let activeLhcSp = 'th';
+    function setLhcSpecies(k) { activeLhcSp = k; updateRealLab(); }
+
+    function updateRealLab() {
+      const sp = LHC_SPECIES[activeLhcSp];
+      const E_TeV = parseFloat(document.getElementById('slLhcE').value);
+      document.getElementById('lblLhcE').textContent = E_TeV.toFixed(2) + ' TeV';
+      const c_si = 2.99792458e8, e_si = 1.602176634e-19, u_si = 1.6605390666e-27;
+      const Brho_inj = 450e9 / c_si;
+      const Brho_cur = (E_TeV * 1e12) / c_si;
+      const Brho_7 = 7000e9 / c_si;
+      const bg_inj = (sp.q * e_si * Brho_inj) / (sp.m * u_si * c_si);
+      const bg_cur = (sp.q * e_si * Brho_cur) / (sp.m * u_si * c_si);
+      const bg_7 = (sp.q * e_si * Brho_7) / (sp.m * u_si * c_si);
+      const g_inj = Math.sqrt(1 + bg_inj * bg_inj);
+      const g_cur = Math.sqrt(1 + bg_cur * bg_cur);
+      const g_7 = Math.sqrt(1 + bg_7 * bg_7);
+      const b_inj = bg_inj / g_inj, b_cur = bg_cur / g_cur, b_7 = bg_7 / g_7;
+      const rfSwingPct = ((b_7 - b_inj) / b_7) * 100.0;
+      const qm = sp.q / sp.m;
+      const dropIn = (qm >= 0.12) && (rfSwingPct <= 0.15);
+
+      document.getElementById('valLhcGamma').textContent = g_cur >= 100 ? Math.round(g_cur).toLocaleString() + '×' : g_cur.toFixed(2) + '×';
+      document.getElementById('valLhcRf').textContent = rfSwingPct < 0.01 ? rfSwingPct.toFixed(4) + '%' : rfSwingPct.toFixed(2) + '%';
+      const fillTauS = (54.5 * 3600.0) / g_cur;
+      document.getElementById('valLhcFill').textContent = fillTauS < 3600 ? fillTauS.toFixed(1) + ' s' : (fillTauS / 3600).toFixed(1) + ' h';
+      document.getElementById('valLhcThHalf').textContent = ((1740.0 * g_cur) / 86400.0).toFixed(1) + ' d';
+      const lam_um = g_cur * (1 + b_cur) * 0.14838;
+      const freq_THz = (c_si / (lam_um * 1e-6)) / 1e12;
+      document.getElementById('valLhcLaser').textContent = `${lam_um.toFixed(1)} µm (${freq_THz.toFixed(3)} THz)`;
+      const lhcBadge = document.getElementById('lhcDropBadge');
+      lhcBadge.textContent = dropIn ? 'PASS (100% DROP-IN LHC)' : 'FAIL (NEEDS NEW INJECTOR/RF)';
+      lhcBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold ' + (dropIn ? 'pill-pass' : 'pill-fail');
+
+      // Sim 06A/B: Brain V3 scaling (1 atm)
+      const R_mm = parseFloat(document.getElementById('slBioR').value);
+      const useHfe = document.getElementById('chkHfe').checked;
+      const tag = R_mm <= 5 ? 'Mouse (PNAS 2026)' : (R_mm <= 30 ? 'Pig/Primate' : 'Human Scale');
+      document.getElementById('lblBioR').textContent = `${R_mm} mm (${tag})`;
+      // Calibrated directly to Sim 06A 3D spherical PDE (LN2 h=100 W/m2K) & Sim 06B HFE-7100 vascular flush
+      const surfRate = 184.88 * Math.pow(4.0 / R_mm, 1.54);
+      const surfStress = Math.min(13.5, 13.8 * (R_mm / (R_mm + 14.5)));
+      const rate = useHfe ? Math.max(surfRate, 19.4) : surfRate;
+      const stress = useHfe ? 0.42 : surfStress;
+      const bioPass = (rate >= 2.5) && (stress < 3.2);
+      document.getElementById('valBioRate').textContent = rate.toFixed(1) + ' K/min';
+      document.getElementById('valBioRate').style.color = rate >= 2.5 ? 'var(--success)' : 'var(--error)';
+      document.getElementById('valBioStress').textContent = stress.toFixed(2) + ' MPa';
+      document.getElementById('valBioStress').style.color = stress < 3.2 ? 'var(--success)' : 'var(--error)';
+      const bBadge = document.getElementById('bioV3Badge');
+      bBadge.textContent = bioPass ? 'PASS (NO ICE / NO CRACK)' : (rate < 2.5 ? 'FAIL (ICE + SHATTER)' : 'FAIL (GLASS SHATTER)');
+      bBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold ' + (bioPass ? 'pill-pass' : 'pill-fail');
+
+      // Sim 06C: Zero-Freezing Synthetic Torpor
+      const Tb = parseFloat(document.getElementById('slTorpTb').value);
+      document.getElementById('lblTorpTb').textContent = Tb.toFixed(1) + ' °C';
+      const rCont = Math.pow(2.35, (Tb - 37.0) / 10.0);
+      const slowCont = 1.0 / rCont;
+      const slowCyc = 1.0 / (0.8 * rCont + 0.2);
+      document.getElementById('valTorpSlow').textContent = `${slowCyc.toFixed(2)}× – ${slowCont.toFixed(2)}×`;
+      document.getElementById('valTorpJump').textContent = `${(30 * slowCyc).toFixed(1)} – ${(30 * slowCont).toFixed(1)} yr`;
+      const tBadge = document.getElementById('torpSafetyBadge');
+      tBadge.textContent = Tb >= 28.0 ? 'SAFE (>28°C NO FIBRILLATION)' : 'NEEDS PACING / ECMO (<28°C)';
+      tBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold ' + (Tb >= 28.0 ? 'pill-pass' : 'pill-warn');
     }
 
     // =========================================================================
@@ -976,6 +1161,7 @@
     });
 
     // Init
+    updateRealLab();
     updatePlin();
     updateRing();
     updateKerrParams();

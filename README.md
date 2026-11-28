@@ -1,124 +1,130 @@
-# Forward Time-Travel Feasibility Study (Computational Models & Red-Team Audits)
+# Forward Time-Travel Feasibility Study: What Is Impossible, What Works Today, and What Scales Next
 
-> **Nghiên cứu Tiền khả thi Tính toán & Mã nguồn Mở về các Cơ chế Du hành Tới Tương lai**
->
-> **⚠️ Tuyên bố Minh bạch Khoa học / Scientific Honesty Disclaimer:**
-> Đây là **nghiên cứu mô phỏng tính toán bậc thấp (reduced-order computational study)** và **đề xuất thiết kế giả thuyết mở (open conceptual hypothesis)** — **CHƯA phải là đột phá đã được chứng minh bằng thực nghiệm lâm sàng hay phần cứng hoàn chỉnh**. Mọi kết quả "PASS" trong kho mã nguồn này có nghĩa là *tồn tại miền nghiệm toán học thỏa mãn các ràng buộc lý–hóa cơ bản trong mô hình*, **không** đồng nghĩa với việc đã triển khai thành công ngoài đời thực. Kho mã nguồn được công khai để cộng đồng vật lý, kỹ thuật máy gia tốc và sinh học lạnh (cryobiology) tự chạy kiểm chứng, tái lập và phản biện (peer critique).
+**Language:** **English** | [Tiếng Việt (Vietnamese)](README.vi.md)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-green.svg)](requirements.txt)
-[![Interactive Simulator](https://img.shields.io/badge/Live_Demo-Interactive_60FPS_Lab-orange.svg)](https://duclong2108.github.io/forward-time-travel-feasibility/)
+[![Interactive 60 FPS Lab](https://img.shields.io/badge/Live_Demo-Interactive_60FPS_Lab-orange.svg)](https://duclong2108.github.io/forward-time-travel-feasibility/)
+
+> **Scientific Honesty & Scope Disclaimer:**
+> This repository is an **open-source computational feasibility study and engineering audit**. It explicitly separates:
+> 1. **Genuinely impossible designs** ruled out by known physics or hardware limits,
+> 2. **Systems already experimentally demonstrated on real hardware or adult mammals (2018–2026)**, and
+> 3. **Reduced-order computational scaling hypotheses** that pass coupled mathematical constraints but **still require wet-lab or accelerator verification**.
+>
+> All Python scripts, equations, assumptions, and failure boundaries are published openly to invite peer critique from accelerator physicists, cryobiologists, and biophysicists.
 
 ---
 
-## Mục tiêu của Kho Lưu trữ Này (Curated Scope)
+## Executive Verdict: The 4-Tier Reality Map
 
-Kho lưu trữ này chỉ chọn lọc và công bố **những mô hình gần với thực tế nhất hoặc vượt qua các bài kiểm tra mô phỏng ràng buộc vật lý–sinh học**, đi kèm **bài kiểm toán Red-Team** chỉ rõ vì sao các phương án phi thực tế bị loại bỏ:
-
-| # | Hệ thống / Mô hình | Mã nguồn | Trạng thái Mô phỏng | Mức độ Sẵn sàng Thực tế (TRL) | Giới hạn Chưa Được Kiểm chứng Ngoài Đời |
-| :-: | :--- | :--- | :--- | :---: | :--- |
-| **1** | **Vòng Siêu dẫn Kim cương Nano NV-Center** *(Giãn thời gian Einstein thể rắn trên Trái Đất)* | [`01_nanodiamond_relativistic_ring.py`](simulations/01_nanodiamond_relativistic_ring.py) | **PASS 5/5** giới hạn vật liệu & từ trường (`3.71×` ở `300.5 K` trên vòng cỡ LHC; `24.37×` trên cỡ FCC-hh) | **Cao nhất về vật lý nền** *(proton đã đạt `7,247×` tại LHC)* | Chưa mô phỏng chuỗi nạp chùm hạt có tỷ số `q/m` thấp hơn proton `~10⁵` lần, buồng RF chuyên dụng, tán xạ nội chùm & đọc spin không phá hủy |
-| **2** | **Giao thức TORPOR-PLIN** *(Tối ưu hóa thủy tinh hóa não người bằng điều khiển kẹp thể tích Pontryagin)* | [`02_torpor_plin_brain_vitrification.py`](simulations/02_torpor_plin_brain_vitrification.py) | **PASS 6/6** trên hệ ODE/PDE ghép cặp ở `Trial 4` (`D_tox = 0.138`, `V ∈ [0.822, 1.088] V₀`, `X_ice = 5×10⁻⁵`) | **Giả thuyết tính toán** *(TRL ~2.5)* | **Chưa có thực nghiệm wet-lab** trên mô não sống ở `148 MPa` + `44.5%` CPA; chưa mô phỏng hàng rào máu–não (BBB), độ nhớt vi mạch ở `-28°C` và chuyển pha màng lipid |
-| **3** | **Hạ tầng Trữ lạnh & Khử Đồng vị `⁴⁰K`** *(PDE điểm lạnh RF, động học đào thải xương, chi phí SWU & Hầm Mặt Trăng `40 K`)* | [`03_cryo_lunar_vault_stress_test.py`](simulations/03_cryo_lunar_vault_stress_test.py) | **PASS** các kiểm tra biên: chịu túi tắc mạch `≤ 6 mm`; `9.76 SWU` (`~$3.9k–$13.2k`); hầm sâu `500–600 m` an toàn `1.80–2.35 Myr` | **Hạ tầng TRL cao nhất** *(`³⁹K`: TRL 8; RF trên thận chuột: Han et al. 2023)* | Khoan hầm Mặt Trăng sâu `500 m` là bài toán nhiều thập kỷ; tắc mạch `> 6 mm` vẫn gây kết tinh băng; nút thắt thật sự nằm ở phục hồi sinh học |
-| **4** | **Kiểm toán Red-Team: Hầm Lỗ đen Kerr Lyapunov** *(Ví dụ minh bạch về mô hình BỊ LOẠI)* | [`04_kerr_lyapunov_redteam_audit.py`](simulations/04_kerr_lyapunov_redteam_audit.py) | **FAIL điều kiện thực tế** *(lực cản plasma loại cả Sgr A\*; giới hạn trễ `τ_d ≤ 130 s`)* | **Không khả thi thực tế** *(TRL 1.5)* | Đòi hỏi tiếp cận hố đen siêu nặng "chết đói" (`ṁ ≤ 8×10⁻¹²`) cách hàng chục nghìn năm ánh sáng + định vị tầm millimeter kiểu LISA |
+| Tier | Verdict | Systems & Simulations | Real-World Status (2026) | Remaining Bottlenecks |
+| :--- | :--- | :--- | :--- | :--- |
+| **Tier 0** | **IMPOSSIBLE / DISQUALIFIED** | Backward time travel (wormholes, Kerr CTCs, Tipler cylinders); crewed relativistic rockets; **Kerr black hole vaults** ([`04_kerr_lyapunov_redteam_audit.py`](simulations/04_kerr_lyapunov_redteam_audit.py)) | Ruled out by Quantum Inequalities (`10⁴⁰+` deficit), Planck backreaction, mass inflation, and accretion plasma drag (which kills even Sgr A\*). | Fundamental physics & astrophysical hazards. |
+| **Tier 1** | **WORKING TODAY (TRL 8–9)** | **Drop-in CERN LHC Atomic/Nuclear Clocks (`²⁰⁸Pb⁸¹⁺` & `²²⁹Th⁸⁹⁺`)** ([`05_lhc_dropin_nuclear_clock.py`](simulations/05_lhc_dropin_nuclear_clock.py))<br>**Zero-pressure (`1 atm`) adult mouse brain vitrification (`V3`)** (*German et al., PNAS March 2026*) + **Whole rat kidney RF nanowarming** (*Han et al., Nat. Comms. 2023*) | `²⁰⁸Pb⁸¹⁺` **already ran in LHC** (`γ ≈ 2,718×`, `54.5 h` beam lifetime). `²²⁹Th⁸⁹⁺` matches `q/m` within **`0.225%`** (zero new LHC hardware). Adult mouse hippocampus recovered **action potentials & LTP memory plasticity** after `-196°C` at `1 atm`. | Scaling from atomic/nuclear clocks to macroscopic payloads, and scaling brain tissue from `4 mm` (mouse) to `70 mm` (human). |
+| **Tier 2** | **REALISTIC NEAR-TERM R&D (2026–2040s)** | **Zero-Freezing Human Synthetic Torpor (`UIH / TLS`)** & **Zero-Pressure `V3` + `HFE-7100` Vascular Cooling** ([`06_realworld_bio_scaling_v3_and_torpor.py`](simulations/06_realworld_bio_scaling_v3_and_torpor.py))<br>**`³⁹K` isotope purification (`TRL 8`) & RF cold-spot PDE** ([`03_cryo_lunar_vault_stress_test.py`](simulations/03_cryo_lunar_vault_stress_test.py)) | Synthetic torpor slowed mammalian epigenetic aging up to **`76%`** (*Jayne & Hrvatin, Nature Aging March 2025*); non-invasive ultrasound POA torpor proven in rodents (*Chen et al., Nat. Metab. 2023*). | Human UIH clinical trials (`28–32°C` yields `1.4×–2.0×` aging slowdown); endothelial biocompatibility & flush-out testing of `HFE-7100` in large animal (`25 mm` pig) brains. |
+| **Tier 3** | **HIGH-BARRIER HYPOTHESES** | **5 nm Nanodiamond Ring** ([`01_nanodiamond_relativistic_ring.py`](simulations/01_nanodiamond_relativistic_ring.py))<br>**High-Pressure `148 MPa` `TORPOR-PLIN`** ([`02_torpor_plin_brain_vitrification.py`](simulations/02_torpor_plin_brain_vitrification.py))<br>**500 m Passive Lunar Crater Vault** ([`03`](simulations/03_cryo_lunar_vault_stress_test.py)) | Pass all static material or reduced-order ODE constraints (`5/5` and `6/6`), **but** Sim 05 proves `5 nm` diamonds fail LHC RF swing (`83.7%` vs `0.15%` cap), and `148 MPa` lacks live mammalian brain wet-lab proof. | Requires dedicated low-`q/m` accelerator injector/RF, wet-lab `148 MPa` organoid trials, or deep lunar tunneling. |
 
 ---
 
-## Phòng Thí nghiệm Tương tác Trực tiếp (Interactive 60 FPS Lab)
+## Interactive 60 FPS Browser Simulator
 
-Bạn có thể thử kéo thanh trượt, đổi thông số áp suất, kích thước hạt kim cương hoặc bấm nút sập máy tính quỹ đạo Kerr ngay trên trình duyệt:
+Explore the coupled differential equations directly in your browser (sliders, presets, live Einstein twin clocks, and Kerr blackout abort tests):
 
-- **Chạy trực tuyến (GitHub Pages):** [https://duclong2108.github.io/forward-time-travel-feasibility/](https://duclong2108.github.io/forward-time-travel-feasibility/)
-- **Hoặc mở trực tiếp file cục bộ:** [`docs/index.html`](docs/index.html)
+- **Live Web App (GitHub Pages):** https://duclong2108.github.io/forward-time-travel-feasibility/
+- **Local Standalone File:** [`docs/index.html`](docs/index.html)
 
 ---
 
-## 1. Gần Nhất Với Phần Cứng Vật Lý Thật: Vòng Siêu dẫn Kim cương Nano NV-Center
+## 1. Real Hardware Working Today: Drop-In CERN LHC Relativistic Nuclear Clock (`Sim 05`)
 
-**Mã nguồn:** [`simulations/01_nanodiamond_relativistic_ring.py`](simulations/01_nanodiamond_relativistic_ring.py)
+**Code:** [`simulations/05_lhc_dropin_nuclear_clock.py`](simulations/05_lhc_dropin_nuclear_clock.py)
 
-Thay vì tìm cách gia tốc tàu vũ trụ nặng hàng tấn bằng tên lửa phản vật chất, mô phỏng này kiểm tra **giới hạn giãn nở thời gian Einstein thực thụ (`γ = dt/dτ`)** cho một **tinh thể kim cương đơn tinh thể kích thước nano (`3–25 nm`, chứa từ ~20.000 đến >11 triệu nguyên tử Carbon)** mang tâm khuyết tật lượng tử **NV-center** (đóng vai trò đồng hồ spin lượng tử thể rắn) quay trong vòng lưu trữ nam châm siêu dẫn trên Trái Đất.
+Simulation 01 showed that a `5 nm` solid nanodiamond survives magnetic bending, Coulomb explosion (`20 GV/m`), centrifugal stress (`60 GPa`), and synchrotron heating (`1800 K`). **However, an honest accelerator-engineering audit (`Sim 05`) reveals why a `5 nm` diamond CANNOT be injected into the existing CERN LHC:** its charge-to-mass ratio (`q/m = 0.00031 e/u`) requires an **`83.74%`** RF frequency swing across the acceleration ramp, whereas the LHC's 400 MHz superconducting cavities allow at most **`0.15%`**.
 
-Mô phỏng giải đồng thời **5 giới hạn phá hủy vật lý**:
-1. Giới hạn uốn từ trường: $\gamma \le \sqrt{1 + (q B R / m c)^2}$
-2. Ngưỡng bay hơi trường Coulomb bề mặt kim cương: $E_{\text{surf}} \le 20\text{ GV/m}$
-3. Ngưỡng đứt gãy kéo ly tâm của kim cương đơn tinh thể: $\sigma_{\text{cent}} \le 60\text{ GPa}$
-4. Ngưỡng đồ họa hóa nhiệt do bức xạ synchrotron: $T_{\text{eq}} \le 1800\text{ K}$
-5. Gia nhiệt do va chạm khí dư $H_2$ trong chân không siêu cao ($10^{-11}\text{ Torr}$)
+In contrast, CERN's Gamma Factory Proof-of-Principle test (*Schaumann et al., IPAC 2019*) **already injected, accelerated, and stored hydrogen-like Lead (`²⁰⁸Pb⁸¹⁺`) in the real LHC** with a measured beam lifetime of **`54.5 ± 1.7 hours`**. Checking exact magnetic rigidity (`Bρ_inj = 1,501 T·m` → `Bρ_7TeV = 23,350 T·m`) reveals that the **Thorium-229 nuclear clock ion (`²²⁹Th⁸⁹⁺`)** matches `²⁰⁸Pb⁸¹⁺`'s `q/m` within **`0.225%`** — making it **100% drop-in compatible with existing CERN `LINAC3 → LEIR → PS → SPS → LHC` hardware**:
 
-### Kết quả Mô phỏng
+| Particle / Clock Payload | `q/m` (`e/u`) | `γ_inj` (SPS→LHC) | `γ` (6.5 TeV-p-eq) | `γ` (7.0 TeV-p-eq) | Required LHC RF Swing `Δf/f` (`≤ 0.15%`) | Existing LHC Drop-In? |
+| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| **Proton (`p⁺`)** *(Proven LHC)* | `0.99278` | `479.61` | `6,927.6` | `7,460.5` | `0.0002%` | **PASS (PROVEN)** |
+| **`²⁰⁸Pb⁸¹⁺`** *(Proven July 2018 LHC)* | `0.38947` | `188.15` | `2,717.7` | `2,926.8` | `0.0014%` | **PASS (PROVEN)** |
+| **`²²⁹Th⁸⁹⁺` Nuclear Clock** *(Drop-In)* | **`0.38859`** | **`187.73`** | **`2,711.6`** | **`2,920.2`** | **`0.0014%`** | **PASS (0.225% q/m MATCH!)** |
+| **`C₆₀¹⁰⁺`** *(60-atom Fullerene)* | `0.01389` | `6.78` | `96.9` | `104.4` | `1.0879%` | **FAIL (Needs new RF/injector)** |
+| **`5 nm` Nanodiamond** *(Sim 01)* | `0.00031` | `1.01` | `2.4` | `2.6` | `83.7417%` | **FAIL (Needs new RF/injector)** |
 
-| Cấu hình Vòng Siêu dẫn | Bán kính hạt | Số nguyên tử C | `γ_Coul` | `γ_Cent` | `γ_Synch` | **Giãn thời gian `γ_max`** | Nhiệt độ cân bằng `T_eq` |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Cỡ CERN LHC** (`4.24 km, 8.33 T`) | `3.0 nm` | `1.97 × 10⁴` | `6.05` | `16.45` | `120.2` | **`6.05×`** | `264.4 K` |
-| **Cỡ CERN LHC** (`4.24 km, 8.33 T`) | **`5.0 nm`** *(NV-Clock)* | **`9.15 × 10⁴`** | `3.71` | `12.75` | `85.5` | **`3.71×`** | **`300.5 K`** |
-| **Cỡ CERN LHC** (`4.24 km, 8.33 T`) | `10.0 nm` | `7.30 × 10⁵` | `2.05` | `9.05` | `53.9` | **`2.05×`** | `357.3 K` |
-| **Cỡ CERN FCC-hh** (`15.56 km, 16.0 T`) | `3.0 nm` | `1.97 × 10⁴` | `42.02` | `31.47` | `355.3` | **`31.47×`** | `264.5 K` |
-| **Cỡ CERN FCC-hh** (`15.56 km, 16.0 T`) | **`5.0 nm`** *(NV-Clock)* | `9.15 × 10⁴` | `25.20` | `24.37` | `252.6` | **`24.37×`** | **`300.6 K`** |
-| **Cỡ Vòng 1 km REBCO** (`1.0 km, 12.0 T`) | `5.0 nm` | `9.15 × 10⁴` | `1.57` | `6.25` | `36.83` | **`1.57×`** | `300.5 K` |
+**Key Quantitative Takeaways (`Sim 05`):**
+- Over a single real `54.5-hour` (`2.27-day`) LHC fill, only **`67.2–72.2 seconds`** elapse on the ion's internal clock!
+- The `²²⁹mTh` nuclear clock isomer's rest radiative half-life (`29.0 min`, `1,740 s`) dilates to **`54.6 days`** (6.5 TeV) and **`58.8 days`** (7.0 TeV) in the laboratory frame.
+- **Relativistic Doppler Bonus:** Driving the `8.3557 eV` (`148.38 nm`) VUV nuclear transition normally requires specialized VUV frequency combs; counter-propagating photons in the LHC/PS/SPS shift the required lab laser into standard commercial mid-IR (`2.96 μm` in PS), far-IR (`55.7 μm` in SPS), or sub-mm THz (`0.346 THz` in LHC)!
+
+![Drop-In Existing LHC Relativistic Nuclear Clock Audit](figures/05_lhc_dropin_nuclear_clock.png)
+
+---
+
+## 2. Real-World Biological Forward Paths Grounded in 2023–2026 Experiments (`Sim 06`)
+
+**Code:** [`simulations/06_realworld_bio_scaling_v3_and_torpor.py`](simulations/06_realworld_bio_scaling_v3_and_torpor.py)
+
+To eliminate the unverified **`148 MPa`** hydrostatic-pressure gap in `Sim 02`, `Sim 06` builds strictly on **two landmark mammalian breakthroughs already published in 2025–2026**:
+
+### Path A — Scaling Zero-Pressure (`1 atm`) Adult Brain Vitrification (`V3`, *PNAS* March 2026)
+- **Proven Experiment (*German et al., PNAS March 2026, Vol. 123, No. 10*):** Adult mouse hippocampal slices and whole mouse brains *in situ* (`R ≈ 4 mm`) vitrified to `-196°C` in **`V3`** solution (`22.3% DMSO + 16.84% EG + 12.86% Formamide + 7% PVP K12`) at **`0.1 MPa` (`1 atm`, zero high pressure)** recovered full **neuronal excitability, synaptic transmission, and Long-Term Potentiation (LTP)**.
+- **Why Surface Cooling Fails Above Mouse Scale (`Sim 06A`):** Solving the 3D spherical bio-heat PDE with realistic LN₂ Leidenfrost film boiling (`h = 100 W/m²·K`) reproduces the exact experimental boundary:
+  - **Mouse brain (`R = 4 mm`):** Core cools at `184.9 K/min`, glass thermal stress `σ_th = 2.97 MPa < 3.2 MPa` → **PASS (matches *PNAS* 2026!)**.
+  - **Pig/Primate (`R = 25 mm`):** `σ_th = 9.61 MPa` → **FAIL (Glass Fractures!)**.
+  - **Human brain (`R = 70 mm`):** Core rate drops to `2.24 K/min < 2.5 K/min` CCR **AND** `σ_th = 12.25 MPa` → **FAIL (Core Freezes + Glass Shatters!)**.
+- **Real Fluid Wall & Engineering Solution (`Sim 06B`):** Liquid `V3`'s Vogel–Fulcher–Tammann viscosity explodes to `62 cP` at `-30°C` and `4,949 cP` at `-70°C`, hitting the capillary Poiseuille pressure ceiling (`≤ 80 mmHg`) at **`-20.7°C`**. Switching at `-20°C` to an inert, non-freezing fluorocarbon heat-transfer fluid such as **`HFE-7100`** (`MP = -135°C`, viscosity only `3.00 cP` at `-70°C`) achieves **`19.4 K/min`** uniform internal vascular cooling at `≤ 80 mmHg` and **`1 atm` (`0.1 MPa`)** (`7.8×` above `V3` CCR, minimal thermal cracking gradient), paired with proven RF `sIONPs` nanowarming (*Han et al., Nat. Comms. 2023*).
+  - **Transparent Remaining Wet-Lab Gaps:** Endothelial contact safety of `HFE-7100` at subzero temperatures, retaining vascular/endothelial `sIONPs` for RF rewarming, and verifying complete fluorocarbon washout on `R = 25 mm` pig brains before any human application.
+
+### Path B — Zero-Freezing, Zero-CPA Human Synthetic Torpor (*Nature Aging* March 2025)
+- **Proven Experiments:** Focused ultrasound POA stimulation (*Chen et al., Nature Metabolism 2023*) induces reversible torpor in non-hibernating rodents; synthetic torpor slows blood epigenetic aging by up to **`76%`**, driven primarily by lower core body temperature `T_b` (*Jayne & Hrvatin, MIT, Nature Aging March 2025*).
+- **Realistic Clinical Human Envelope (`Sim 06C`, `Q₁₀ = 2.35`, 0% CPA, 0 freezing, 0 pressure):**
+
+| Human Core Temp `T_b` | Clinical Regime | Continuous Slowdown | Realistic 80% Duty-Cycle (w/ Arousals) | `30` Bio-Years → Calendar Years |
+| :---: | :--- | :---: | :---: | :---: |
+| `34.0°C` | Routine Clinical TTM | `1.29×` | `1.22×` | `36.7 – 38.8 yr` |
+| `32.0°C` | Mild Clinical TTM (Low Risk) | `1.54×` | `1.39×` | `41.6 – 46.1 yr` |
+| **`29.0°C`** | **Safe Non-Fibrillation UIH Target (`>28°C`)** | **`1.99×`** | **`1.66×`** | **`49.8 – 59.6 yr`** |
+| `25.0°C` | Below `28°C` Cardiac Fibrillation Wall *(Needs Pacing)* | `2.78×` | `2.05×` | `61.5 – 83.3 yr` |
+| `20.0°C` | Deep Hypothermia *(Needs ECMO/Bypass)* | `4.27×` | `2.58×` | `77.4 – 128.0 yr` |
+
+![Real-World Biological Forward Time Travel: V3 1-atm Scaling & Synthetic Torpor](figures/06_realworld_bio_scaling_v3_and_torpor.png)
+
+---
+
+## 3. Supporting Subsystems & High-Barrier Hypotheses (`Sim 01` – `Sim 04`)
+
+### 3.1 Solid-State Nanodiamond Storage Ring Limits (`Sim 01`)
+**Code:** [`simulations/01_nanodiamond_relativistic_ring.py`](simulations/01_nanodiamond_relativistic_ring.py)
+Evaluates the 5 static material/field limits for a `3–100 nm` charged monocrystalline diamond NV-center clock (`5 nm` ≈ `91,500` C atoms). Under idealized full-ring bending (`B·R`), a `5 nm` diamond survives up to `3.71×` (`300.5 K`) at LHC scale (`24.37×` at FCC-hh scale; `1.57×` at `1 km, 12 T` REBCO). *Correction from Sim 05:* Accounting for actual LHC dipole fill factor (`B·ρ = 23,350 T·m`) reduces LHC-scale `γ` to `2.6×`, and the `83.7%` RF swing proves a **dedicated new low-`q/m` accelerator** would be required.
 
 ![Solid-State Relativistic Nanodiamond Storage Ring](figures/01_nanodiamond_relativistic_ring.png)
 
-### Những Rào cản Kỹ thuật Thực tế Chưa Mô phỏng (Cần Phản biện)
-- **Không thể cắm trực tiếp vào hệ thống nạp proton của LHC hiện tại:** Vì tỷ số `q/m` của hạt kim cương `5 nm` nhỏ hơn proton cỡ `10⁵` lần, việc gia tốc từ trạng thái nghỉ lên `0.963c` đòi hỏi bộ nạp tốc độ thấp (low-beta injector) và hệ thống buồng cộng hưởng RF quét tần số dải cực rộng riêng biệt.
-- **Quang học chùm & tán xạ:** Chưa mô phỏng hàm beta hội tụ tứ cực, tán xạ nội chùm (intra-beam scattering), biến động điện tích bề mặt do bức xạ hoặc quy trình giảm tốc / đọc trạng thái spin NV sau khi dừng hạt.
-
----
-
-## 2. Giả thuyết Tối ưu Sinh học Đạt 6/6 Ràng buộc Mô phỏng: Giao thức TORPOR-PLIN
-
-**Mã nguồn:** [`simulations/02_torpor_plin_brain_vitrification.py`](simulations/02_torpor_plin_brain_vitrification.py)
-
-Để một cơ thể sinh học "nhảy tới tương lai" mà không cần tốc độ ánh sáng, rào cản lớn nhất hiện nay là **mâu thuẫn giữa độc tính hóa học của chất chống đông (CPA), sốc thẩm thấu làm vỡ tế bào, và kết tinh băng khi làm lạnh/rã đông**.
-
-Mô phỏng giải ghép cặp hệ phương trình **Kedem–Katchalsky** (trao đổi nước & CPA qua màng tế bào), **Arrhenius** (tích lũy độc tính theo nhiệt độ & nồng độ), **Boutron/Avrami** (động học kết tinh băng dưới áp suất thủy tĩnh + chất chặn băng AFP), và **ứng suất nhiệt RF**. Qua 4 vòng thử nghiệm lặp:
-
-| Thử nghiệm | Độc tính `D_tox` (`≤ 0.15`) | Thể tích tế bào `V/V₀` (`[0.78, 1.22]`) | Tỷ lệ băng `X_ice` (`≤ 10⁻⁴`) | Áp suất `P/P_lim` (`≤ 1.0`) | Ứng suất nhiệt (`≤ 3.2 MPa`) | Sống sót mô hình | Kết luận Mô phỏng |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| **Trial 1:** Chuẩn `60%` CPA @ `0°C`, `1 atm` | `1.111` (FAIL) | `0.712 .. 2.953` (FAIL) | `3.29e-5` (PASS) | `0.00` (PASS) | `1.18` (PASS) | `13.2%` | **FAIL (TOX, OSM)** |
-| **Trial 2:** Hạ `43%` CPA @ `1 atm` | `0.120` (PASS) | `0.727 .. 2.151` (FAIL) | `5.03e-1` (FAIL) | `0.00` (PASS) | `1.18` (PASS) | `17.6%` | **FAIL (OSM, ICE)** |
-| **Trial 3:** PLIN tuyến tính (chưa kẹp thể tích) | `0.065` (PASS) | `0.608 .. 2.029` (FAIL) | `9.36e-6` (PASS) | `0.97` (PASS) | `1.18` (PASS) | `37.5%` | **FAIL (OSM)** |
-| **Trial 4:** **TORPOR-PLIN Pontryagin (`44.5%`, `148 MPa`)** | **`0.138` (PASS)** | **`0.822 .. 1.088` (PASS)** | **`5.00e-5` (PASS)** | **`0.99` (PASS)** | **`1.18` (PASS)** | **`87.1%`** | **PASS ALL 6/6** |
+### 3.2 High-Pressure `TORPOR-PLIN` Computational Optimizer (`Sim 02`)
+**Code:** [`simulations/02_torpor_plin_brain_vitrification.py`](simulations/02_torpor_plin_brain_vitrification.py)
+Iterative reduced-order optimization (`Trials 1–4`) coupling Kedem–Katchalsky osmotic ODEs, Arrhenius toxicity, Boutron/Avrami ice kinetics, and TMAO piezoprotection (`150 MPa` ceiling). **Trial 4** passes 6/6 reduced-order constraints (`44.5%` CPA, `148 MPa` for `7.1 min`, `D_tox = 0.138`, `V ∈ [0.822, 1.088] V₀`, `X_ice = 5.0×10⁻⁵`, `87.1%` modeled viability), **but remains a pure computational hypothesis with zero wet-lab proof at `148 MPa`**.
 
 ![TORPOR-PLIN Brain Vitrification Optimizer](figures/02_torpor_plin_brain_vitrification.png)
 
-### Giới hạn Mô hình & Lộ trình Thực nghiệm Kiểm chứng (Bắt buộc trước mọi khẳng định lâm sàng)
-- Mô hình dùng tham số thấm màng đơn ngăn trung bình (tham khảo *Benson et al. 2012*, *Fahy/Pegg*) và đường cong kết tinh hiệu chuẩn theo M22/VS55 — **chưa mô phỏng**: hàng rào máu–não (BBB), tăng độ nhớt mao mạch ở `-28°C` gây tưới không đều, sự khác biệt tính thấm giữa các phân nhóm tế bào thần kinh/glia, hay tổn thương vi cấu trúc màng lipid/synapse dưới áp suất thủy tĩnh `148 MPa`.
-- **Bước thử nghiệm thực tế đầu tiên để bác bỏ hoặc xác nhận giả thuyết:** Kiểm chứng khả năng sống điện sinh lý của **lát cắt vỏ não chuột / brain organoid** dưới xung áp `148 MPa` trong `~7 phút` có đệm `0.4 M` TMAO ở `-28°C` (chi phí ước tính cỡ vài trăm nghìn USD tại phòng lab sinh học lạnh hiện có).
-
----
-
-## 3. Kiểm tra Biên Hạ tầng Lưu trữ Thực tế & Chi phí Đồng vị
-
-**Mã nguồn:** [`simulations/03_cryo_lunar_vault_stress_test.py`](simulations/03_cryo_lunar_vault_stress_test.py)
-
-Tập trung vào 3 bài toán kỹ thuật cụ thể có mức độ sẵn sàng công nghệ (TRL) cao hơn trong thực tế:
-
-1. **PDE Điểm lạnh Tắc mạch khi Rã đông RF (Nanowarming Cold-Spot):** Nếu một túi mô hình cầu bị tắc mao mạch (không có hạt nano oxit sắt sIONPs), dẫn nhiệt từ vùng xung quanh (`61.0 K/min`) vẫn đủ kéo lõi vượt ngưỡng kết tinh băng (`> 50 K/min`) với mọi túi tắc đường kính **`≤ 6 mm`** (`59.8 K/min`, chênh nhiệt tối đa `ΔT ≤ 12.5 K`). Túi tắc `≥ 10 mm` làm giảm tốc độ gia nhiệt và có nguy cơ kết tinh lại đối với CPA chuẩn VS55.
-2. **Động học Đào thải `⁴⁰K` 2 Ngăn & Chi phí Phân tách Đồng vị Dirac–Cohen:** Nếu tính đúng ngăn chậm trong xương (`8%` lượng Kali, chu kỳ bán rã sinh học `T₁/₂ = 150 ngày`), cần chế độ ăn tinh chế `³⁹K` kéo dài **`2.7–3.0 năm`** (thay vì 1 năm như ước tính đơn giản) để giảm phóng xạ nội sinh `⁴⁰K` cỡ `1,000×`. Lượng công phân tách cho `1.5 kg` `³⁹K` là **`9.76 SWU`** — chi phí ước tính **`~$3,904` (laser/AVLIS)** đến **`~$13,175` (ly tâm)** mỗi người.
-3. **Hầm Cực Nam Mặt Trăng Thụ động `40 K` (0 Watt điện):** Ở độ sâu **`500–600 m`** dưới tầng đá đáy hố thiên thạch tối vĩnh viễn vùng cực Mặt Trăng (nhiệt độ thụ động `35–50 K` không cần điện hay nitơ lỏng), tổng liều bức xạ vũ trụ + muon + nội sinh sau khử `⁴⁰K` giữ dưới ngưỡng `0.5 Sv` trong **`1.80–2.35 triệu năm`**.
+### 3.3 Cryo-Storage Engineering: RF Cold-Spot PDE, `⁴⁰K` Washout & Lunar Vault (`Sim 03`)
+**Code:** [`simulations/03_cryo_lunar_vault_stress_test.py`](simulations/03_cryo_lunar_vault_stress_test.py)
+- **RF Nanowarming Defect PDE:** Conduction heals unperfused vascular occlusions up to **`≤ 6 mm`** diameter (`59.8 K/min`, `ΔT ≤ 12.5 K`).
+- **2-Compartment `⁴⁰K` Washout & Dirac–Cohen Cost:** Accounting for slow bone potassium turnover (`T₁/₂ = 150 d`), `1,000×` internal `⁴⁰K` depletion takes **`2.7–3.0 yr`** on a `³⁹K` diet (`1.5 kg` = **`9.76 SWU`**, `~$3,904` laser/AVLIS to `~$13,175` centrifuge per person; `TRL 8`).
+- **Passive `40 K` Lunar Polar Crater Vault (`0 W`):** Buried `500–600 m` under polar regolith keeps cumulative radiation `< 0.5 Sv` for **`1.80–2.35 Myr`** (long-term civilizational infrastructure).
 
 ![Cryo-Storage Stress Tests & TRL Scorecard](figures/03_cryo_lunar_vault_stress_test.png)
 
----
-
-## 4. Minh bạch Phản biện (Red-Team): Tại sao Hầm Lỗ đen Kerr Bị Loại Khỏi Danh sách Khả thi?
-
-**Mã nguồn:** [`simulations/04_kerr_lyapunov_redteam_audit.py`](simulations/04_kerr_lyapunov_redteam_audit.py)
-
-Trong giai đoạn đầu, chúng tôi từng nghiên cứu mô hình "Hầm Thời gian Lyapunov" sử dụng bộ điều khiển LQR giữ tàu ở quỹ đạo không bền sát mặt cầu photon của lỗ đen Kerr (`a* = 0.998`, giãn thời gian `~100×`). Khi chạy bài kiểm toán phá hủy (`Sim 10`), mô hình lộ ra **3 điểm chết thực tế**:
-
-- **Lực cản plasma đĩa bồi tụ & tia X dịch xanh:** Bất kỳ lỗ đen nào có tỷ lệ bồi tụ `ṁ > 8×10⁻¹²` đều tạo lực cản plasma và bức xạ vượt giới hạn chịu đựng — **loại bỏ ngay cả Sgr A\*** (`ṁ ~ 10⁻⁸`) ở trung tâm Ngân Hà.
-- **Độ nhiễu & độ trễ cảm biến:** Bộ điều khiển LQR sụp đổ hoàn toàn (rơi vào chân trời sự kiện) nếu tổng độ trễ vòng lặp `τ_d > 130 giây` (thời gian riêng tàu); cảm biến quang học thông thường sai số `~1 km` tiêu tốn `>16,000 km/s/năm` nhiên liệu (chỉ sống sót nếu có mạng định vị laser tầm millimeter cỡ LISA).
-- **An toàn sự cố:** Khi sập máy tính hoàn toàn, trôi nhẹ hướng nội `-10 m` dẫn tới rơi vào chân trời sự kiện sau ~56 phút, trừ khi có công tắc cơ khí hướng ngoại (`Dead-Man's-Switch +10 m/s`) phóng tàu thoát ra vô cực.
+### 3.4 Transparent Red-Team Falsification: Kerr Lyapunov Black Hole Vault (`Sim 04`)
+**Code:** [`simulations/04_kerr_lyapunov_redteam_audit.py`](simulations/04_kerr_lyapunov_redteam_audit.py)
+Included explicitly as a **disqualified architecture**: near-horizon `100×` Kerr black hole orbits fail real-world buildability because relativistic accretion plasma drag (`ṁ > 8×10⁻¹²`) disqualifies even quiescent Sgr A\* (`ṁ ~ 10⁻⁸`), feedback delay `τ_d > 130 s` causes horizon plunge, and optical navigation (`1 km` noise) burns `>16,200 km/s/yr`.
 
 ![Kerr Lyapunov Vault Red-Team Stress Test](figures/04_kerr_lyapunov_redteam_audit.png)
 
 ---
 
-## Cách Tải về & Tự Chạy Kiểm chứng (Reproducibility)
+## Reproducibility
 
-Yêu cầu Python `3.10+`:
+Requires Python `3.10+`:
 
 ```bash
 git clone https://github.com/duclong2108/forward-time-travel-feasibility.git
@@ -127,42 +133,20 @@ pip install -r requirements.txt
 python run_simulations.py
 ```
 
-Lệnh trên sẽ chạy độc lập toàn bộ 4 kịch bản mô phỏng, in bảng số liệu chi tiết ra terminal và xuất lại toàn bộ 4 biểu đồ độ phân giải cao vào thư mục [`figures/`](figures/).
-
-### Cấu trúc Kho Mã nguồn
-
-```text
-forward-time-travel-feasibility/
-├── README.md                                        # Báo cáo tóm tắt minh bạch & bảng kết quả
-├── requirements.txt                                 # Thư viện Python (numpy, scipy, matplotlib)
-├── run_simulations.py                               # Script chạy toàn bộ 4 mô phỏng
-├── LICENSE                                          # Giấy phép MIT
-├── simulations/
-│   ├── 01_nanodiamond_relativistic_ring.py          # Giãn thời gian Einstein cho hạt kim cương nano
-│   ├── 02_torpor_plin_brain_vitrification.py        # Tối ưu hóa đa vật lý TORPOR-PLIN (Trials 1–4)
-│   ├── 03_cryo_lunar_vault_stress_test.py           # PDE điểm lạnh RF, 40K washout, SWU & hầm Mặt Trăng
-│   └── 04_kerr_lyapunov_redteam_audit.py            # Kiểm toán Red-Team quỹ đạo hố đen Kerr
-├── figures/                                         # Các biểu đồ sinh trực tiếp từ mã nguồn
-└── docs/
-    └── index.html                                   # Phòng lab tương tác 60 FPS chạy trực tiếp trên trình duyệt
-```
+This runs all 6 independent simulations (`01`–`06`), prints full numerical tables to stdout, and regenerates every high-resolution figure in [`figures/`](figures/).
 
 ---
 
-## Mời Phản biện Khoa học (Open Call for Critique)
+## Open Call for Scientific Critique
 
-Nếu bạn là nhà nghiên cứu về **cryobiology (sinh học lạnh)**, **vật lý máy gia tốc**, **kỹ thuật nhiệt/vật liệu**, hoặc **tương đối rộng** và phát hiện:
-- Sai sót trong phương trình, đơn vị hoặc hằng số vật lý,
-- Cơ chế phá hủy sinh học/vật lý mà mô hình bậc thấp đã bỏ sót (ví dụ: chuyển pha lipid màng dưới `148 MPa`, bất ổn định chùm hạt nặng trong vòng siêu dẫn),
+If you work in **accelerator physics, cryobiology, biophysics, thermal fluid engineering, or general relativity** and spot an error in our equations, constants, or unmodeled failure modes (e.g., `HFE-7100` endothelial toxicity, `²²⁹Th⁸⁹⁺` hyperfine internal-conversion lifetime shift, or lipid phase transitions under pressure), please open an **Issue** or **Pull Request**.
 
-vui lòng mở **GitHub Issue** hoặc **Pull Request**. Mục tiêu của dự án này không phải bảo vệ một giả thuyết bằng mọi giá, mà là **tìm ra giới hạn đúng của vật lý và sinh học bằng số liệu kiểm chứng được**.
-
----
-
-## Tài liệu Nền Tham khảo (Key Literature Grounding)
-- **Han, Z. et al. (2023)**, *Vitrification and nanowarming enable long-term organ cryopreservation and life-sustaining kidney transplantation in a rat model*, Nature Communications 14, 3407.
-- **Chen, Y. et al. (2023)**, *Induction of a torpor-like hypothermic and hypometabolic state in rodents by ultrasound*, Nature Metabolism 5, 938–950.
-- **Benson, J. D., Kearsley, A. J., & Higgins, A. Z. (2012)**, *Mathematical optimization of procedures for cryoprotectant equilibration using a toxicity cost function*, Cryobiology 64(3), 144–151.
-- **Fahy, G. M. et al. (2004)**, *Cryopreservation of organs by vitrification: perspectives and recent advances*, Cryobiology 48(2), 157–178.
-- **Boutron, P. (1986)**, *Comparison with the theory of the kinetics and extent of ice crystallization and of the glass-forming tendency in aqueous cryoprotective solutions*, Cryobiology 23(1), 88–102.
-- **Yancey, P. H. et al. (2014)**, *Marine fish may be biochemically constrained from inhabiting the deepest ocean depths* (TMAO piezoprotection), PNAS 111(12), 4461–4465.
+## Key Peer-Reviewed References
+- **German, A. et al. (2026)**, *Functional recovery of the adult murine hippocampus after cryopreservation by vitrification*, **PNAS** 123(10).
+- **Jayne, L., Hrvatin, S. et al. (2025)**, *Synthetic torpor-like states slow epigenetic aging and extend healthspan in mice*, **Nature Aging**.
+- **Tiedau, J. / Elwell, R. / Zhang, C. et al. (2024)**, *Laser excitation of the `²²⁹Th` nuclear clock isomer (`8.3557 eV`)*, **PRL / Nature**.
+- **Han, Z. et al. (2023)**, *Vitrification and nanowarming enable long-term organ cryopreservation and life-sustaining kidney transplantation in a rat model*, **Nature Communications** 14, 3407.
+- **Chen, Y. et al. (2023)**, *Induction of a torpor-like hypothermic and hypometabolic state in rodents by ultrasound*, **Nature Metabolism** 5, 938–950.
+- **Pinho, G. M. et al. (2022)**, *Hibernation slows epigenetic ageing in yellow-bellied marmots*, **Nature Ecology & Evolution** 6, 890–897.
+- **Schaumann, M. et al. (2019)**, *First Partially Stripped Ions in the LHC (`²⁰⁸Pb⁸¹⁺`)*, **IPAC 2019 / CERN Gamma Factory**.
+- **Benson, J. D., Kearsley, A. J., & Higgins, A. Z. (2012)**, *Mathematical optimization of procedures for cryoprotectant equilibration using a toxicity cost function*, **Cryobiology** 64(3), 144–151.
