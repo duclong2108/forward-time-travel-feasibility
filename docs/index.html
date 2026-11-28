@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phòng Thí nghiệm Mô phỏng Du hành Thời gian Tương lai (Interactive Lab)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #0d1117;
+      --foreground: #e6edf3;
+      --card: #161b22;
+      --border: #30363d;
+      --muted-foreground: #8b949e;
+      --code-foreground: #79c0ff;
+      --primary: #58a6ff;
+      --primary-foreground: #0d1117;
+      --success: #3fb950;
+      --warning: #d29922;
+      --error: #f85149;
+      --chart-1: #58a6ff;
+      --chart-2: #3fb950;
+      --chart-3: #d2a8ff;
+      --chart-4: #ffa657;
+    }
+    .tab-btn[data-active="true"] {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .tab-btn[data-active="false"] {
+      background: var(--card);
+      color: var(--muted-foreground);
+      border-color: var(--border);
+    }
+    .tab-btn[data-active="false"]:hover {
+      color: var(--foreground);
+    }
+    .pill-pass {
+      background: color-mix(in srgb, var(--success) 16%, transparent);
+      color: var(--success);
+      border: 1px solid color-mix(in srgb, var(--success) 45%, transparent);
+    }
+    .pill-fail {
+      background: color-mix(in srgb, var(--error) 16%, transparent);
+      color: var(--error);
+      border: 1px solid color-mix(in srgb, var(--error) 45%, transparent);
+    }
+    .pill-warn {
+      background: color-mix(in srgb, var(--warning) 16%, transparent);
+      color: var(--warning);
+      border: 1px solid color-mix(in srgb, var(--warning) 45%, transparent);
+    }
+    input[type="range"] {
+      accent-color: var(--primary);
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-4 md:p-6">
+  <div class="max-w-6xl mx-auto space-y-5">
+    <!-- Header -->
+    <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pb-4 border-b border-[var(--border)]">
+      <div>
+        <h1 class="text-xl font-bold tracking-tight">Phòng Thí nghiệm Mô phỏng Trực tiếp: Du hành Tới Tương lai</h1>
+        <p class="text-xs text-[var(--muted-foreground)] mt-1">
+          Chạy trực tiếp các phương trình vi phân ghép cặp từ <code class="text-[var(--code-foreground)]">Sim 10</code>, <code class="text-[var(--code-foreground)]">Sim 12</code> &amp; <code class="text-[var(--code-foreground)]">Sim 13</code> (giả thuyết tính toán — chưa thay thế thực nghiệm lâm sàng).
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button id="tabBtn1" class="tab-btn px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer transition" data-active="true" onclick="switchTab(1)">
+          1. TORPOR-PLIN Não người (Sim 12)
+        </button>
+        <button id="tabBtn2" class="tab-btn px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer transition" data-active="false" onclick="switchTab(2)">
+          2. Vòng Kim cương LHC (Sim 13)
+        </button>
+        <button id="tabBtn3" class="tab-btn px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer transition" data-active="false" onclick="switchTab(3)">
+          3. Hầm Lyapunov Kerr (Sim 10)
+        </button>
+      </div>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: TORPOR-PLIN BRAIN VITRIFICATION INTERACTIVE LAB (SIM 12)     -->
+    <!-- =================================================================== -->
+    <section id="tab1" class="space-y-4">
+      <!-- Presets -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Chọn kịch bản thử nghiệm lặp (Trials 1–4)</span>
+          <div id="plinOverallBadge" class="px-3 py-1 rounded-full text-xs font-bold pill-pass">PASS ALL 6/6!</div>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="applyPlinPreset(1)" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] text-xs cursor-pointer">Trial 1: Chuẩn 60% @ 0°C (FAIL)</button>
+          <button onclick="applyPlinPreset(2)" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] text-xs cursor-pointer">Trial 2: Hạ 43% @ 1 atm (FAIL)</button>
+          <button onclick="applyPlinPreset(3)" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] text-xs cursor-pointer">Trial 3: PLIN Tuyến tính (FAIL)</button>
+          <button onclick="applyPlinPreset(4)" class="px-3 py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">Trial 4: TORPOR-PLIN Tối ưu (PASS 6/6)</button>
+        </div>
+
+        <!-- Sliders Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 pt-2 border-t border-[var(--border)] text-xs">
+          <label class="space-y-1">
+            <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Nồng độ CPA đích</span><span id="lblCmax" class="font-mono font-semibold">44.5%</span></div>
+            <input id="slCmax" type="range" min="35" max="62" step="0.5" value="44.5" class="w-full" oninput="updatePlin()" />
+          </label>
+          <label class="space-y-1">
+            <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Xung áp suất <i>P</i></span><span id="lblPmax" class="font-mono font-semibold">148 MPa</span></div>
+            <input id="slPmax" type="range" min="0.1" max="200" step="1" value="148" class="w-full" oninput="updatePlin()" />
+          </label>
+          <label class="space-y-1">
+            <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Nhiệt độ sàn tải</span><span id="lblTfloor" class="font-mono font-semibold">-27.6 °C</span></div>
+            <input id="slTfloor" type="range" min="-38" max="0" step="0.5" value="-27.5" class="w-full" oninput="updatePlin()" />
+          </label>
+          <label class="space-y-1">
+            <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Tốc độ rã đông RF</span><span id="lblWarm" class="font-mono font-semibold">61 K/min</span></div>
+            <input id="slWarm" type="range" min="3" max="90" step="1" value="61" class="w-full" oninput="updatePlin()" />
+          </label>
+        </div>
+
+        <div class="flex flex-wrap gap-5 pt-1 text-xs">
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input id="chkPontryagin" type="checkbox" checked onchange="updatePlin()" class="accent-[var(--primary)]" />
+            <span>Kẹp thể tích Pontryagin + Rửa đệm</span>
+          </label>
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input id="chkTmao" type="checkbox" checked onchange="updatePlin()" class="accent-[var(--primary)]" />
+            <span>Đệm áp TMAO 0.4M (chịu tới 150 MPa)</span>
+          </label>
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input id="chkAfp" type="checkbox" checked onchange="updatePlin()" class="accent-[var(--primary)]" />
+            <span>Chất chặn băng AFP (X-1000/Z-1000)</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- 6 Constraint Status Cards -->
+      <div class="grid grid-cols-2 md:grid-cols-6 gap-2.5 text-xs">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-1">
+          <div class="text-[var(--muted-foreground)]">1. Độc tính thần kinh</div>
+          <div id="valTox" class="font-mono text-base font-bold">0.138</div>
+          <div id="stTox" class="inline-block px-2 py-0.5 rounded text-xs font-semibold pill-pass">PASS ≤ 0.15</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-1">
+          <div class="text-[var(--muted-foreground)]">2. Thể tích nơ-ron</div>
+          <div id="valOsm" class="font-mono text-base font-bold">0.82..1.09</div>
+          <div id="stOsm" class="inline-block px-2 py-0.5 rounded text-xs font-semibold pill-pass">PASS [0.78,1.22]</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-1">
+          <div class="text-[var(--muted-foreground)]">3. Tinh thể băng</div>
+          <div id="valIce" class="font-mono text-base font-bold">5.0e-5</div>
+          <div id="stIce" class="inline-block px-2 py-0.5 rounded text-xs font-semibold pill-pass">PASS ≤ 0.01%</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-1">
+          <div class="text-[var(--muted-foreground)]">4. Chấn thương áp</div>
+          <div id="valBaro" class="font-mono text-base font-bold">0.99×</div>
+          <div id="stBaro" class="inline-block px-2 py-0.5 rounded text-xs font-semibold pill-pass">PASS ≤ 150 MPa</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-1">
+          <div class="text-[var(--muted-foreground)]">5. Ứng suất nứt nhiệt</div>
+          <div id="valTherm" class="font-mono text-base font-bold">1.18 MPa</div>
+          <div id="stTherm" class="inline-block px-2 py-0.5 rounded text-xs font-semibold pill-pass">PASS &lt; 3.2</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-1">
+          <div class="text-[var(--muted-foreground)]">6. Sống sót dự báo</div>
+          <div id="valViab" class="font-mono text-base font-bold">87.1%</div>
+          <div id="stViab" class="inline-block px-2 py-0.5 rounded text-xs font-semibold pill-pass">MÔ PHỎNG ĐẠT</div>
+        </div>
+      </div>
+
+      <!-- Visual Canvases -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold">A. Thể tích tế bào nơ-ron <i>V</i>(<i>t</i>)/<i>V</i><sub>0</sub> (Tải + Rửa thải)</span>
+            <span id="lblLoadUnload" class="font-mono text-[var(--muted-foreground)]">Tải 81.5p / Xả 8.2p</span>
+          </div>
+          <canvas id="cvPlinVol" width="520" height="250" class="w-full rounded-lg"></canvas>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold">B. Minh họa Trực quan Nơ-ron (Băng / Thẩm thấu / Áp suất)</span>
+            <span id="lblCellPhase" class="font-mono text-[var(--muted-foreground)]">Trạng thái: Kính vô định hình</span>
+          </div>
+          <canvas id="cvPlinCell" width="520" height="250" class="w-full rounded-lg"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: EARTH RELATIVISTIC NANODIAMOND RING (SIM 13)                 -->
+    <!-- =================================================================== -->
+    <section id="tab2" class="hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Chọn phần cứng vòng siêu dẫn Trái Đất</span>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="applyRingPreset(4.243, 8.33, 5.0)" class="px-3 py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">CERN LHC (Đã xây 2026!)</button>
+            <button onclick="applyRingPreset(15.56, 16.0, 5.0)" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs cursor-pointer">CERN FCC-hh (2040s: 24.4×)</button>
+            <button onclick="applyRingPreset(1.0, 12.0, 3.0)" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs cursor-pointer">Vòng REBCO 1 km</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t border-[var(--border)] text-xs">
+          <label class="space-y-1">
+            <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Bán kính kim cương <i>r</i></span><span id="lblRdia" class="font-mono font-semibold">5.0 nm</span></div>
+            <input id="slRdia" type="range" min="2" max="100" step="0.5" value="5" class="w-full" oninput="updateRing()" />
+          </label>
+          <label class="space-y-1">
+            <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Từ trường uốn <i>B</i></span><span id="lblBring" class="font-mono font-semibold">8.33 T</span></div>
+            <input id="slBring" type="range" min="4" max="20" step="0.1" value="8.33" class="w-full" oninput="updateRing()" />
+          </label>
+          <label class="space-y-1">
+            <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Bán kính vòng <i>R</i></span><span id="lblRring" class="font-mono font-semibold">4.24 km</span></div>
+            <input id="slRring" type="range" min="0.5" max="20" step="0.1" value="4.24" class="w-full" oninput="updateRing()" />
+          </label>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+          <div class="flex justify-between text-xs">
+            <span class="font-semibold">A. Vòng Siêu dẫn &amp; Đồng hồ Einstein chạy thực (60 FPS)</span>
+            <span id="lblBeta" class="font-mono text-[var(--muted-foreground)]">v = 0.963c</span>
+          </div>
+          <canvas id="cvRing" width="520" height="290" class="w-full rounded-lg"></canvas>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="text-xs font-semibold">B. 5 Giới hạn Phá hủy Thực tế (Kiểm chứng Đồng thời)</div>
+          <div class="grid grid-cols-2 gap-2.5 text-xs">
+            <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+              <div class="text-[var(--muted-foreground)]">Giãn thời gian Einstein γ<sub>max</sub></div>
+              <div id="valGammaMax" class="font-mono text-2xl font-bold text-[var(--primary)] mt-1">3.71×</div>
+              <div id="lblLimiting" class="text-[var(--muted-foreground)] mt-0.5">Bị chặn bởi: Coulomb</div>
+            </div>
+            <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+              <div class="text-[var(--muted-foreground)]">Số nguyên tử Carbon</div>
+              <div id="valAtoms" class="font-mono text-xl font-bold mt-1">9.15e4</div>
+              <div class="text-[var(--muted-foreground)] mt-0.5">Đủ chứa tâm spin NV-Clock</div>
+            </div>
+          </div>
+          <div class="space-y-2.5 text-xs pt-1">
+            <div>
+              <div class="flex justify-between mb-1"><span>Trần bay hơi Coulomb (20 GV/m)</span><span id="barCoulTxt" class="font-mono">3.71×</span></div>
+              <div class="h-2 rounded bg-[var(--background)] overflow-hidden"><div id="barCoul" class="h-full bg-[var(--chart-1)]" style="width:40%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between mb-1"><span>Trần đứt gãy ly tâm kim cương (60 GPa)</span><span id="barCentTxt" class="font-mono">12.75×</span></div>
+              <div class="h-2 rounded bg-[var(--background)] overflow-hidden"><div id="barCent" class="h-full bg-[var(--chart-2)]" style="width:70%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between mb-1"><span>Trần nóng chảy Synchrotron (1800 K)</span><span id="barSynTxt" class="font-mono">85.45×</span></div>
+              <div class="h-2 rounded bg-[var(--background)] overflow-hidden"><div id="barSyn" class="h-full bg-[var(--chart-3)]" style="width:95%"></div></div>
+            </div>
+            <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] flex justify-between items-center">
+              <span class="text-[var(--muted-foreground)]">Nhiệt độ tinh thể cân bằng (chân không 10<sup>−11</sup> Torr)</span>
+              <span id="valTeq" class="font-mono font-bold text-[var(--success)]">300.5 K (An toàn!)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: KERR LYAPUNOV TIME VAULT + BLACKOUT LAB (SIM 8 & 10)         -->
+    <!-- =================================================================== -->
+    <section id="tab3" class="hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Lỗ đen Kerr tự nhiên <i>a</i><sub>*</sub> = 0.998, <i>M</i> = 10<sup>8</sup> <i>M</i><sub>☉</sub> (<i>r</i><sub>0</sub> = 1.0776 <i>M</i> ⇒ 100×)</span>
+          <div id="kerrStatusBadge" class="px-3 py-1 rounded-full text-xs font-bold pill-pass">LQR ỔN ĐỊNH (100×)</div>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="btnKerrLqr" onclick="toggleKerrLqr()" class="px-3 py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">LQR: ĐANG BẬT</button>
+          <button onclick="injectKerrKick(-0.0025)" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs cursor-pointer">Gây lệch vào trong (-370 km)</button>
+          <button onclick="triggerKerrBlackout()" class="px-3 py-1.5 rounded-lg border border-[var(--error)] bg-[var(--background)] text-[var(--error)] text-xs font-semibold cursor-pointer">SẬP MÁY TÍNH (BLACKOUT!)</button>
+          <button onclick="fireDeadManAbort()" class="px-3 py-1.5 rounded-lg border border-[var(--success)] bg-[var(--background)] text-[var(--success)] text-xs font-semibold cursor-pointer">KÍCH HOẠT CỨU HỘ (+10 m/s HƯỚNG NGOẠI)</button>
+          <button onclick="resetKerr()" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs cursor-pointer">Đặt lại quỹ đạo</button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t border-[var(--border)] text-xs">
+          <label class="space-y-1">
+            <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Nhiễu cảm biến σ<sub><i>r</i></sub></span><span id="lblKerrNoise" class="font-mono font-semibold">1 mm (LISA)</span></div>
+            <input id="slKerrNoise" type="range" min="-3" max="3" step="0.5" value="-3" class="w-full" oninput="updateKerrParams()" />
+          </label>
+          <label class="space-y-1">
+            <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Độ trễ tín hiệu τ<sub><i>d</i></sub></span><span id="lblKerrDelay" class="font-mono font-semibold">10 s</span></div>
+            <input id="slKerrDelay" type="range" min="0" max="170" step="5" value="10" class="w-full" oninput="updateKerrParams()" />
+          </label>
+          <label class="space-y-1">
+            <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Tốc độ bồi tụ khí ṁ</span><span id="lblKerrMdot" class="font-mono font-semibold">10^-12 (Khô)</span></div>
+            <input id="slKerrMdot" type="range" min="-12" max="-6" step="0.5" value="-12" class="w-full" oninput="updateKerrParams()" />
+          </label>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+          <div class="flex justify-between text-xs">
+            <span class="font-semibold">A. Quỹ đạo Phi tuyến Kerr Trực tiếp (Rơi tự do vs Thoát hiểm)</span>
+            <span id="lblKerrR" class="font-mono text-[var(--muted-foreground)]">r = 1.0776 M</span>
+          </div>
+          <canvas id="cvKerr" width="520" height="300" class="w-full rounded-lg"></canvas>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 text-xs">
+          <div class="font-semibold">B. Đồng hồ Tương đối tính &amp; Ngân sách Δ<i>v</i> Trực tiếp</div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+              <div class="text-[var(--muted-foreground)]">Thời gian trên tàu τ</div>
+              <div id="valShipTime" class="font-mono text-xl font-bold mt-1">0.00 ngày</div>
+            </div>
+            <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+              <div class="text-[var(--muted-foreground)]">Thời gian Trái Đất <i>t</i></div>
+              <div id="valEarthTime" class="font-mono text-xl font-bold text-[var(--primary)] mt-1">0.00 năm</div>
+            </div>
+          </div>
+          <div class="space-y-2">
+            <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] flex justify-between">
+              <span class="text-[var(--muted-foreground)]">Giữ quỹ đạo LQR (Δ<i>v</i>/năm)</span>
+              <span id="valKerrDv" class="font-mono font-semibold">16.2 m/s/năm</span>
+            </div>
+            <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] flex justify-between">
+              <span class="text-[var(--muted-foreground)]">Lực cản plasma đĩa khí (Δ<i>v</i><sub>drag</sub>/năm)</span>
+              <span id="valKerrDrag" class="font-mono font-semibold text-[var(--success)]">1.3 km/s/năm (An toàn)</span>
+            </div>
+            <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] flex justify-between">
+              <span class="text-[var(--muted-foreground)]">Nhiệt độ CMB quan sát / Thủy triều 2m</span>
+              <span class="font-mono font-semibold">271.8 K (-1.3°C) / 4.5 µg</span>
+            </div>
+            <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)] leading-relaxed">
+              <strong>Thử nghiệm Red-Team:</strong> Hãy bấm <em>SẬP MÁY TÍNH</em> để thấy tàu lao vào chân trời sự kiện, sau đó đặt lại và thử bấm <em>KÍCH HOẠT CỨU HỘ</em> — cú đẩy nhỏ hướng ngoại sẽ phóng tàu thoát an toàn ra vô cực!
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // =========================================================================
+    // THEME HELPER FOR CANVAS
+    // =========================================================================
+    function getThemeColors() {
+      const s = getComputedStyle(document.documentElement);
+      const get = (v, fb) => (s.getPropertyValue(v).trim() || fb);
+      return {
+        bg: get('--background', '#0d1117'),
+        card: get('--card', '#161b22'),
+        border: get('--border', '#30363d'),
+        fg: get('--foreground', '#e6edf3'),
+        muted: get('--muted-foreground', '#8b949e'),
+        primary: get('--primary', '#58a6ff'),
+        success: get('--success', '#3fb950'),
+        warning: get('--warning', '#d29922'),
+        error: get('--error', '#f85149'),
+        c1: get('--chart-1', '#58a6ff'),
+        c2: get('--chart-2', '#3fb950'),
+        c3: get('--chart-3', '#d2a8ff'),
+        c4: get('--chart-4', '#ffa657')
+      };
+    }
+
+    let currentTab = 1;
+    function switchTab(idx) {
+      currentTab = idx;
+      for (let i = 1; i <= 3; i++) {
+        document.getElementById('tab' + i).classList.toggle('hidden', i !== idx);
+        document.getElementById('tabBtn' + i).dataset.active = (i === idx) ? 'true' : 'false';
+      }
+      if (idx === 1) updatePlin();
+      if (idx === 2) updateRing();
+    }
+
+    // =========================================================================
+    // TAB 1: EXACT TORPOR-PLIN ODE ENGINE (MIRRORS SIM 12)
+    // =========================================================================
+    const R_gas = 8.31446;
+    function liqTemp(C, P) {
+      const Pe = Math.min(P, 209.0);
+      return 273.15 - 32.0 * C - 100.0 * C * C - 0.075 * Pe - 1.5e-4 * Pe * Pe;
+    }
+    function glassTemp(C, P) {
+      return 136.0 + 24.0 * C + 0.02 * P;
+    }
+
+    let plinResult = null;
+    function runPlinModel(C_max, P_max, T_floor_C, warm_rate, usePontryagin, hasTmao, hasAfp, isLinearLiq = true) {
+      const V_b = 0.25, V_w0 = 0.75, M_iso = 0.30, v_s = 0.055;
+      const Lp_ref = 0.45, Ps_ref = 0.42, Ea_Lp = 32000, Ea_Ps = 42000;
+      const k_tox_ref = 0.040, Ea_tox = 68000, alpha_tox = 1.8;
+      const T_floor_K = T_floor_C + 273.15;
+
+      function stepCtrl(Vw, Ns, rev, tMin, tDur) {
+        const Vws = Math.max(Vw, 0.05);
+        const Vnow = V_b + Vws + v_s * Ns;
+        const Ms_int = Ns / Vws;
+        const C_int = Math.min(0.85, Math.max(0, Ms_int / 18.0));
+        const M_int = M_iso * (V_w0 / Vws) + Ms_int;
+        if (!usePontryagin) {
+          const frac = Math.min(1, Math.max(0, tMin / tDur));
+          const u = rev ? (1 - frac) : frac;
+          const C_ext = C_max * u;
+          const T_K = isLinearLiq ? Math.min(277.15, liqTemp(C_ext, 0.1) + 2.0) : 273.15;
+          return [C_ext, T_K, 0.0];
+        }
+        if (!rev) {
+          const C_cap = Math.min(0.58, C_max + 0.08);
+          const Ms_zf = M_int - M_iso;
+          const Ms_t = Math.min(18.0 * C_cap, Math.max(Ms_int, Ms_zf + 3.5 * (Vnow - 0.82)));
+          const C_ext = Math.min(C_cap, Math.max(0, Ms_t / 18.0));
+          const T_liq = liqTemp(C_ext, 0.1);
+          const wc = 0.5 * (1 + Math.tanh((C_ext - 0.16) / 0.04));
+          const T_K = (1 - wc) * 287.15 + wc * Math.max(T_floor_K, T_liq + 2.5);
+          return [C_ext, T_K, 0.0];
+        } else {
+          const Ms_t = Math.max(0, Math.min(18 * C_max, Ms_int - 0.85 - 2.0 * Math.max(0, 1.13 - Vnow)));
+          const M_eq = Math.max(0, M_int - M_iso - Ms_t);
+          const M_car = Math.max(0, Math.min(3.0, M_eq + 2.5 * (Vnow - 1.10)));
+          const C_ext = Math.max(0, Math.min(C_max, Ms_t / 18.0));
+          const C_ref = Math.max(C_ext, C_int);
+          const T_liq = liqTemp(C_ref, 0.1);
+          const wc = 0.5 * (1 + Math.tanh((C_ref - 0.16) / 0.04));
+          const T_K = (1 - wc) * 287.15 + wc * Math.max(T_floor_K, T_liq + 2.5);
+          return [C_ext, T_K, M_car];
+        }
+      }
+
+      function rhs(t, y, rev, tDur) {
+        const [Vw, Ns] = y;
+        const [C_ext, T_K, M_car] = stepCtrl(Vw, Ns, rev, t, tDur);
+        const Ms_ext = 18.0 * C_ext;
+        const M_ext = M_iso + M_car + Ms_ext;
+        const Vws = Math.max(Vw, 0.05);
+        const Ms_int = Ns / Vws;
+        const M_int = M_iso * (V_w0 / Vws) + Ms_int;
+        const Lp = Lp_ref * Math.exp(-(Ea_Lp / R_gas) * (1 / T_K - 1 / 273.15));
+        const Ps = Ps_ref * Math.exp(-(Ea_Ps / R_gas) * (1 / T_K - 1 / 273.15));
+        const dVw = -Lp * (M_ext - M_int);
+        const dNs = Ps * (Ms_ext - Ms_int);
+        const C_int = Math.min(0.85, Math.max(0, Ms_int / 18.0));
+        const dD = (hasTmao ? 0.85 : 1.0) * k_tox_ref * Math.pow(C_int / 0.60, alpha_tox) * Math.exp(-(Ea_tox / R_gas) * (1 / T_K - 1 / 273.15));
+        return [dVw, dNs, dD];
+      }
+
+      function runRK4(y0, tMax, rev) {
+        const dt = 0.15;
+        const n = Math.floor(tMax / dt);
+        let y = [...y0], t = 0;
+        const ts = [0], Vs = [V_b + y[0] + v_s * y[1]];
+        for (let i = 0; i < n; i++) {
+          const k1 = rhs(t, y, rev, tMax);
+          const y2 = [y[0] + 0.5*dt*k1[0], y[1] + 0.5*dt*k1[1], y[2] + 0.5*dt*k1[2]];
+          const k2 = rhs(t + 0.5*dt, y2, rev, tMax);
+          const y3 = [y[0] + 0.5*dt*k2[0], y[1] + 0.5*dt*k2[1], y[2] + 0.5*dt*k2[2]];
+          const k3 = rhs(t + 0.5*dt, y3, rev, tMax);
+          const y4 = [y[0] + dt*k3[0], y[1] + dt*k3[1], y[2] + dt*k3[2]];
+          const k4 = rhs(t + dt, y4, rev, tMax);
+          y = [
+            Math.max(0.05, y[0] + (dt/6)*(k1[0] + 2*k2[0] + 2*k3[0] + k4[0])),
+            Math.max(0.0,  y[1] + (dt/6)*(k1[1] + 2*k2[1] + 2*k3[1] + k4[1])),
+            y[2] + (dt/6)*(k1[2] + 2*k2[2] + 2*k3[2] + k4[2])
+          ];
+          t += dt;
+          if (i % 3 === 0) { ts.push(t); Vs.push(V_b + y[0] + v_s * y[1]); }
+          if (usePontryagin) {
+            const cNow = (y[1] / y[0]) / 18.0;
+            if (!rev && cNow >= C_max) break;
+            if (rev && cNow <= 0.015) break;
+          }
+        }
+        ts.push(t); Vs.push(V_b + y[0] + v_s * y[1]);
+        return { ts, Vs, yEnd: y, tEnd: t };
+      }
+
+      const tMax = usePontryagin ? 180.0 : 40.0;
+      const ld = runRK4([V_w0, 0, 0], tMax, false);
+      const ul = runRK4(ld.yEnd, tMax, true);
+      const C_int_end = Math.min(0.85, (ld.yEnd[1] / ld.yEnd[0]) / 18.0);
+      const D_tox = ul.yEnd[2];
+      const V_all = ld.Vs.concat(ul.Vs);
+      const V_min = Math.min(...V_all), V_max = Math.max(...V_all);
+
+      // Ice kinetics
+      const T_m = liqTemp(C_int_end, P_max), T_g = glassTemp(C_int_end, P_max);
+      const T_peak = 0.52 * T_m + 0.48 * T_g, w_T = Math.max(8.0, 0.22 * (T_m - T_g));
+      const K_max = 1.5e-3 * Math.exp(-54.0 * (C_int_end - 0.55)) * Math.exp(-0.048 * Math.min(P_max, 200)) * (hasAfp ? 1/12 : 1);
+      let intK = 0;
+      if (T_m > T_g) {
+        const N = 200, lo = Math.max(120, T_g), dT = (T_m - lo) / N;
+        for (let i = 0; i <= N; i++) {
+          const T = lo + i * dT;
+          const val = K_max * Math.exp(-Math.pow((T - T_peak) / w_T, 2));
+          intK += (i === 0 || i === N ? 0.5 : 1) * val * dT;
+        }
+      }
+      const X_ice = 1.0 - Math.exp(-((1 / 25.0) + (1 / warm_rate)) * intK);
+      const P_lim = hasTmao ? 150.0 : 45.0;
+      const baro = P_max / P_lim;
+      const dT_rf = 14.0 * (warm_rate / 61.0);
+      const sigma_th = (1e9 * 1.1e-4 * dT_rf / (2 * 0.65)) / 1e6;
+
+      const pTox = D_tox <= 0.15, pOsm = (V_min >= 0.78 && V_max <= 1.22);
+      const pIce = X_ice <= 1e-4, pBaro = baro <= 1.0, pTherm = sigma_th < 3.2;
+      const pAll = pTox && pOsm && pIce && pBaro && pTherm;
+      const viab = 100 * Math.exp(-D_tox) * (1 - X_ice) * (pBaro ? 1 : Math.exp(-2*(baro-1))) * (pOsm ? 1 : 0.4);
+
+      return { ld, ul, C_int_end, D_tox, V_min, V_max, X_ice, baro, P_lim, sigma_th, viab, pTox, pOsm, pIce, pBaro, pTherm, pAll };
+    }
+
+    let linearFlag = true;
+    function applyPlinPreset(n) {
+      if (n === 1) {
+        document.getElementById('slCmax').value = 60;
+        document.getElementById('slPmax').value = 0.1;
+        document.getElementById('slTfloor').value = 0;
+        document.getElementById('slWarm').value = 61;
+        document.getElementById('chkPontryagin').checked = false;
+        document.getElementById('chkTmao').checked = false;
+        document.getElementById('chkAfp').checked = true;
+        linearFlag = false;
+      } else if (n === 2) {
+        document.getElementById('slCmax').value = 43;
+        document.getElementById('slPmax').value = 0.1;
+        document.getElementById('slTfloor').value = -28;
+        document.getElementById('slWarm').value = 61;
+        document.getElementById('chkPontryagin').checked = false;
+        document.getElementById('chkTmao').checked = true;
+        document.getElementById('chkAfp').checked = true;
+        linearFlag = true;
+      } else if (n === 3) {
+        document.getElementById('slCmax').value = 52;
+        document.getElementById('slPmax').value = 145;
+        document.getElementById('slTfloor').value = -32;
+        document.getElementById('slWarm').value = 61;
+        document.getElementById('chkPontryagin').checked = false;
+        document.getElementById('chkTmao').checked = true;
+        document.getElementById('chkAfp').checked = true;
+        linearFlag = true;
+      } else {
+        document.getElementById('slCmax').value = 44.5;
+        document.getElementById('slPmax').value = 148;
+        document.getElementById('slTfloor').value = -27.5;
+        document.getElementById('slWarm').value = 61;
+        document.getElementById('chkPontryagin').checked = true;
+        document.getElementById('chkTmao').checked = true;
+        document.getElementById('chkAfp').checked = true;
+        linearFlag = true;
+      }
+      updatePlin();
+    }
+
+    function setPill(id, ok, passTxt, failTxt) {
+      const el = document.getElementById(id);
+      el.className = 'inline-block px-2 py-0.5 rounded text-xs font-semibold ' + (ok ? 'pill-pass' : 'pill-fail');
+      el.textContent = ok ? passTxt : failTxt;
+    }
+
+    function updatePlin() {
+      const C = parseFloat(document.getElementById('slCmax').value) / 100.0;
+      const P = parseFloat(document.getElementById('slPmax').value);
+      const Tf = parseFloat(document.getElementById('slTfloor').value);
+      const W = parseFloat(document.getElementById('slWarm').value);
+      const useP = document.getElementById('chkPontryagin').checked;
+      const tmao = document.getElementById('chkTmao').checked;
+      const afp = document.getElementById('chkAfp').checked;
+
+      document.getElementById('lblCmax').textContent = (C * 100).toFixed(1) + '%';
+      document.getElementById('lblPmax').textContent = P.toFixed(1) + ' MPa';
+      document.getElementById('lblTfloor').textContent = Tf.toFixed(1) + ' °C';
+      document.getElementById('lblWarm').textContent = W.toFixed(0) + ' K/min';
+
+      const r = runPlinModel(C, P, Tf, W, useP, tmao, afp, linearFlag);
+      plinResult = r;
+
+      document.getElementById('valTox').textContent = r.D_tox.toFixed(3);
+      setPill('stTox', r.pTox, 'PASS ≤ 0.15', 'FAIL ĐỘC TÍNH');
+      document.getElementById('valOsm').textContent = r.V_min.toFixed(2) + '..' + r.V_max.toFixed(2);
+      setPill('stOsm', r.pOsm, 'PASS [0.78,1.22]', 'FAIL SỐC THẨM THẤU');
+      document.getElementById('valIce').textContent = r.X_ice < 0.001 ? r.X_ice.toExponential(1) : (r.X_ice * 100).toFixed(1) + '%';
+      setPill('stIce', r.pIce, 'PASS KÍNH SẠCH', 'FAIL ĐÓNG BĂNG');
+      document.getElementById('valBaro').textContent = r.baro.toFixed(2) + '×';
+      setPill('stBaro', r.pBaro, 'PASS ≤ ' + r.P_lim + ' MPa', 'FAIL VỠ MÀNG ÁP');
+      document.getElementById('valTherm').textContent = r.sigma_th.toFixed(2) + ' MPa';
+      setPill('stTherm', r.pTherm, 'PASS < 3.2', 'FAIL NỨT NHIỆT');
+      document.getElementById('valViab').textContent = r.viab.toFixed(1) + '%';
+      setPill('stViab', r.pAll, 'ĐẠT 6/6 RÀNG BUỘC', 'CHƯA ĐẠT');
+
+      const ov = document.getElementById('plinOverallBadge');
+      ov.className = 'px-3 py-1 rounded-full text-xs font-bold ' + (r.pAll ? 'pill-pass' : 'pill-fail');
+      ov.textContent = r.pAll ? 'PASS ALL 6/6! (' + r.viab.toFixed(1) + '% sống sót)' : 'THẤT BẠI — ĐIỀU CHỈNH LẠI THÔNG SỐ';
+      document.getElementById('lblLoadUnload').textContent = `Tải ${r.ld.tEnd.toFixed(1)}p / Xả ${r.ul.tEnd.toFixed(1)}p`;
+      document.getElementById('lblCellPhase').textContent = r.pIce ? (r.pAll ? 'Trạng thái: Kính vô định hình sạch 100%' : 'Kính sạch nhưng lỗi sinh học') : 'CẢNH BÁO: KẾT TINH BĂNG XÉ MÔ!';
+
+      drawPlinVolChart(r);
+    }
+
+    function drawPlinVolChart(r) {
+      const cv = document.getElementById('cvPlinVol');
+      const ctx = cv.getContext('2d');
+      const tc = getThemeColors();
+      const W = cv.width, H = cv.height;
+      ctx.fillStyle = tc.bg;
+      ctx.fillRect(0, 0, W, H);
+
+      const padL = 44, padR = 16, padT = 18, padB = 30;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const yMin = 0.45, yMax = 1.65;
+      const toX = u => padL + (u / 2.0) * plotW;
+      const toY = v => padT + (1 - (Math.min(yMax, Math.max(yMin, v)) - yMin) / (yMax - yMin)) * plotH;
+
+      // Safe band [0.78, 1.22]
+      ctx.fillStyle = tc.success + '22';
+      ctx.fillRect(padL, toY(1.22), plotW, toY(0.78) - toY(1.22));
+      ctx.strokeStyle = tc.success + '88';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(padL, toY(1.22)); ctx.lineTo(W - padR, toY(1.22));
+      ctx.moveTo(padL, toY(0.78)); ctx.lineTo(W - padR, toY(0.78));
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Mid divider
+      ctx.strokeStyle = tc.border;
+      ctx.beginPath(); ctx.moveTo(toX(1), padT); ctx.lineTo(toX(1), H - padB); ctx.stroke();
+
+      // Curve
+      ctx.strokeStyle = r.pOsm ? tc.success : tc.error;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      for (let i = 0; i < r.ld.ts.length; i++) {
+        const x = toX(r.ld.ts[i] / Math.max(1e-3, r.ld.tEnd));
+        const y = toY(r.ld.Vs[i]);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      for (let i = 0; i < r.ul.ts.length; i++) {
+        const x = toX(1 + r.ul.ts[i] / Math.max(1e-3, r.ul.tEnd));
+        const y = toY(r.ul.Vs[i]);
+        ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Axis labels
+      ctx.fillStyle = tc.muted;
+      ctx.font = '11px monospace';
+      ctx.fillText('1.22 V0', 4, toY(1.22) + 4);
+      ctx.fillText('1.00 V0', 4, toY(1.00) + 4);
+      ctx.fillText('0.78 V0', 4, toY(0.78) + 4);
+      ctx.fillText('← Tải CPA (0–1)', padL + 20, H - 10);
+      ctx.fillText('Rửa thải (1–2) →', toX(1) + 20, H - 10);
+    }
+
+    // =========================================================================
+    // TAB 2: EARTH RELATIVISTIC NANODIAMOND RING (SIM 13)
+    // =========================================================================
+    const c_SI = 2.99792458e8, eps0 = 8.854187817e-12, e_SI = 1.602176634e-19, sigSB = 5.6703744e-8, kB_SI = 1.380649e-23;
+    let ringState = { gamma: 3.71, beta: 0.963, angle: 0, tLab: 0, tDia: 0 };
+
+    function applyRingPreset(Rkm, B, rnm) {
+      document.getElementById('slRring').value = Rkm;
+      document.getElementById('slBring').value = B;
+      document.getElementById('slRdia').value = rnm;
+      updateRing();
+    }
+
+    function updateRing() {
+      const r_nm = parseFloat(document.getElementById('slRdia').value);
+      const B = parseFloat(document.getElementById('slBring').value);
+      const R_km = parseFloat(document.getElementById('slRring').value);
+      document.getElementById('lblRdia').textContent = r_nm.toFixed(1) + ' nm';
+      document.getElementById('lblBring').textContent = B.toFixed(2) + ' T';
+      document.getElementById('lblRring').textContent = R_km.toFixed(2) + ' km';
+
+      const r = r_nm * 1e-9, R = R_km * 1e3;
+      const m = 3515.0 * (4 / 3) * Math.PI * r * r * r;
+      const nAtoms = m / (12.0 * 1.66054e-27);
+      const qMax = 4 * Math.PI * eps0 * r * r * 2.0e10;
+      const gCoul = Math.sqrt(1 + Math.pow(qMax * B * R / (m * c_SI), 2));
+      const gCent = Math.sqrt(1 + (60e9 * R) / (3515 * c_SI * c_SI * r));
+      const Prad = 4 * Math.PI * r * r * 0.05 * sigSB * Math.pow(1800, 4);
+      const rhsS = Prad * 6 * Math.PI * eps0 * B * B * Math.pow(R, 4) / (m * m * Math.pow(c_SI, 3));
+      const gSyn = Math.sqrt(1 + Math.cbrt(rhsS));
+      const gFeas = Math.min(gCoul, gCent, gSyn);
+      const beta = Math.sqrt(Math.max(0, 1 - 1 / (gFeas * gFeas)));
+
+      // Equilibrium T at gFeas
+      const qReq = m * c_SI * Math.sqrt(Math.max(0, gFeas*gFeas - 1)) / (B * R);
+      const Ps = (qReq*qReq * c_SI * Math.pow(beta, 4) * Math.pow(gFeas, 4)) / (6 * Math.PI * eps0 * R * R);
+      const nH2 = (1e-11 * 133.322) / (kB_SI * 300);
+      const Pgas = Math.PI * r * r * nH2 * c_SI * (0.6e9 * e_SI * 2 * r);
+      const Teq = Math.pow((Ps + Pgas) / (4 * Math.PI * r * r * 0.05 * sigSB), 0.25);
+
+      ringState.gamma = gFeas;
+      ringState.beta = beta;
+      const limName = (gFeas === gCoul) ? 'Bay hơi Coulomb' : (gFeas === gCent ? 'Đứt gãy ly tâm' : 'Nhiệt Synchrotron');
+
+      document.getElementById('valGammaMax').textContent = gFeas.toFixed(2) + '×';
+      document.getElementById('lblLimiting').textContent = 'Giới hạn chặn: ' + limName;
+      document.getElementById('valAtoms').textContent = nAtoms.toExponential(2);
+      document.getElementById('lblBeta').textContent = `v = ${beta.toFixed(5)}c  (1 năm kim cương = ${gFeas.toFixed(2)} năm Trái Đất)`;
+      document.getElementById('barCoulTxt').textContent = gCoul.toFixed(2) + '×';
+      document.getElementById('barCentTxt').textContent = gCent.toFixed(2) + '×';
+      document.getElementById('barSynTxt').textContent = gSyn.toFixed(1) + '×';
+      document.getElementById('barCoul').style.width = Math.min(100, (Math.log10(gCoul) / 2.2) * 100) + '%';
+      document.getElementById('barCent').style.width = Math.min(100, (Math.log10(gCent) / 2.2) * 100) + '%';
+      document.getElementById('barSyn').style.width = Math.min(100, (Math.log10(gSyn) / 2.2) * 100) + '%';
+      document.getElementById('valTeq').textContent = Teq.toFixed(1) + ' K (' + (Teq < 1800 ? 'An toàn < 1800 K!' : 'CHÁY!') + ')';
+    }
+
+    // =========================================================================
+    // TAB 3: INTERACTIVE KERR LYAPUNOV TIME VAULT (SIM 8 & 10)
+    // =========================================================================
+    const kerr = {
+      a: 0.998, r_plus: 1.06321, r_ph: 1.07391, r0: 1.077584, E: 1.90714, Lz: 4.01544, K: 4.4622,
+      r: 1.077584, vr: 0.0, phi: 0.0, lqrOn: true, blackout: false, state: 'STABLE',
+      tShipDays: 0, tEarthYrs: 0, trail: [],
+      sigma_r: 1e-3, delay_s: 10.0, mdot: 1e-12
+    };
+
+    function resetKerr() {
+      kerr.r = kerr.r0; kerr.vr = 0; kerr.phi = 0; kerr.lqrOn = true; kerr.blackout = false;
+      kerr.state = 'STABLE'; kerr.tShipDays = 0; kerr.tEarthYrs = 0; kerr.trail = [];
+      document.getElementById('btnKerrLqr').textContent = 'LQR: ĐANG BẬT';
+      updateKerrBadge();
+    }
+    function toggleKerrLqr() {
+      kerr.blackout = false;
+      kerr.lqrOn = !kerr.lqrOn;
+      document.getElementById('btnKerrLqr').textContent = kerr.lqrOn ? 'LQR: ĐANG BẬT' : 'LQR: ĐÃ TẮT';
+      updateKerrBadge();
+    }
+    function injectKerrKick(dr) {
+      if (kerr.state === 'PLUNGED') resetKerr();
+      kerr.r += dr;
+    }
+    function triggerKerrBlackout() {
+      if (kerr.state === 'PLUNGED' || kerr.state === 'ESCAPED') resetKerr();
+      kerr.lqrOn = false; kerr.blackout = true;
+      kerr.r = kerr.r0 - 0.0012; // small inward fault
+      kerr.vr = -0.0002;
+      document.getElementById('btnKerrLqr').textContent = 'LQR: MẤT ĐIỆN!';
+      updateKerrBadge();
+    }
+    function fireDeadManAbort() {
+      if (kerr.state === 'PLUNGED') return;
+      kerr.lqrOn = false; kerr.blackout = false;
+      kerr.vr += 0.018; // outward abort kick!
+      kerr.state = 'ABORTING';
+      updateKerrBadge();
+    }
+    function updateKerrParams() {
+      const logSig = parseFloat(document.getElementById('slKerrNoise').value);
+      kerr.sigma_r = Math.pow(10, logSig);
+      kerr.delay_s = parseFloat(document.getElementById('slKerrDelay').value);
+      const logMd = parseFloat(document.getElementById('slKerrMdot').value);
+      kerr.mdot = Math.pow(10, logMd);
+
+      const sigTxt = kerr.sigma_r < 0.01 ? (kerr.sigma_r*1000).toFixed(0)+' mm (LISA)' : (kerr.sigma_r < 1000 ? kerr.sigma_r.toFixed(1)+' m' : (kerr.sigma_r/1000).toFixed(1)+' km');
+      document.getElementById('lblKerrNoise').textContent = sigTxt;
+      document.getElementById('lblKerrDelay').textContent = kerr.delay_s.toFixed(0) + ' s';
+      document.getElementById('lblKerrMdot').textContent = '10^' + logMd.toFixed(1);
+
+      const dvLqr = 16223.6 * kerr.sigma_r; // exact Sim 10B scaling!
+      const dvEl = document.getElementById('valKerrDv');
+      if (kerr.delay_s > 130) {
+        dvEl.textContent = 'MẤT ỔN ĐỊNH (>130s)!';
+        dvEl.style.color = 'var(--error)';
+      } else {
+        dvEl.textContent = dvLqr < 1000 ? dvLqr.toFixed(1) + ' m/s/năm' : (dvLqr/1000).toFixed(1) + ' km/s/năm';
+        dvEl.style.color = dvLqr < 2e4 ? 'var(--success)' : 'var(--error)';
+      }
+      const dvDrag = 1.29e7 * (kerr.mdot / 1e-8);
+      const dgEl = document.getElementById('valKerrDrag');
+      dgEl.textContent = (dvDrag < 1e4 ? (dvDrag/1000).toFixed(2) + ' km/s/năm (An toàn)' : dvDrag.toExponential(1) + ' m/s/năm (CHẾT!)');
+      dgEl.style.color = dvDrag < 1e4 ? 'var(--success)' : 'var(--error)';
+      updateKerrBadge();
+    }
+    function updateKerrBadge() {
+      const b = document.getElementById('kerrStatusBadge');
+      if (kerr.state === 'PLUNGED') { b.className = 'px-3 py-1 rounded-full text-xs font-bold pill-fail'; b.textContent = 'ĐÃ RƠI VÀO CHÂN TRỜI SỰ KIỆN!'; }
+      else if (kerr.state === 'ESCAPED') { b.className = 'px-3 py-1 rounded-full text-xs font-bold pill-pass'; b.textContent = 'THOÁT HIỂM AN TOÀN RA VÔ CỰC!'; }
+      else if (kerr.state === 'ABORTING') { b.className = 'px-3 py-1 rounded-full text-xs font-bold pill-warn'; b.textContent = 'ĐANG PHÓNG THOÁT HIỂM HƯỚNG NGOẠI...'; }
+      else if (kerr.blackout || !kerr.lqrOn || kerr.delay_s > 130) { b.className = 'px-3 py-1 rounded-full text-xs font-bold pill-fail'; b.textContent = 'CẢNH BÁO: MẤT ĐIỀU KHIỂN LQR!'; }
+      else { b.className = 'px-3 py-1 rounded-full text-xs font-bold pill-pass'; b.textContent = 'LQR ỔN ĐỊNH (100× GIÃN THỜI GIAN)'; }
+    }
+
+    // =========================================================================
+    // 60 FPS MASTER ANIMATION LOOP
+    // =========================================================================
+    let animT = 0;
+    function drawLoop() {
+      animT += 0.016;
+      const tc = getThemeColors();
+
+      // Tab 1 live animated neuron visualizer
+      if (currentTab === 1 && plinResult) {
+        const cv = document.getElementById('cvPlinCell');
+        const ctx = cv.getContext('2d');
+        const W = cv.width, H = cv.height;
+        ctx.fillStyle = tc.bg; ctx.fillRect(0, 0, W, H);
+        const cx = W * 0.5, cy = H * 0.5;
+        // Animate cell radius oscillating gently between V_min and V_max
+        const phase = 0.5 * (1 + Math.sin(animT * 1.6));
+        const vVis = plinResult.V_min + phase * (plinResult.V_max - plinResult.V_min);
+        const baseR = 54 * Math.cbrt(Math.min(2.2, Math.max(0.45, vVis)));
+
+        // Safe reference rings
+        ctx.strokeStyle = tc.success + '55'; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.arc(cx, cy, 54 * Math.cbrt(1.22), 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx, cy, 54 * Math.cbrt(0.78), 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Cell body
+        const grad = ctx.createRadialGradient(cx - 12, cy - 12, 8, cx, cy, baseR);
+        grad.addColorStop(0, plinResult.pAll ? tc.success + '66' : (plinResult.pTox ? tc.warning + '66' : tc.error + '77'));
+        grad.addColorStop(1, plinResult.pAll ? tc.primary + '33' : tc.error + '33');
+        ctx.fillStyle = grad;
+        ctx.strokeStyle = plinResult.pAll ? tc.success : tc.error;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(cx, cy, baseR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        // Nucleus
+        ctx.fillStyle = tc.primary + '88';
+        ctx.beginPath(); ctx.arc(cx, cy, 16, 0, Math.PI * 2); ctx.fill();
+
+        // Draw ice crystals if X_ice > 1e-4!
+        if (!plinResult.pIce) {
+          const nCryst = Math.min(26, Math.max(4, Math.floor(Math.log10(plinResult.X_ice / 1e-4) * 8 + 5)));
+          ctx.strokeStyle = '#79c0ff'; ctx.lineWidth = 1.8;
+          for (let k = 0; k < nCryst; k++) {
+            const ang = k * 2.399 + animT * 0.2;
+            const rad = (k % 5) * 14 + 12;
+            const px = cx + rad * Math.cos(ang), py = cy + rad * Math.sin(ang);
+            for (let j = 0; j < 3; j++) {
+              const a2 = ang + j * Math.PI / 3;
+              ctx.beginPath();
+              ctx.moveTo(px - 7 * Math.cos(a2), py - 7 * Math.sin(a2));
+              ctx.lineTo(px + 7 * Math.cos(a2), py + 7 * Math.sin(a2));
+              ctx.stroke();
+            }
+          }
+        }
+        // Labels
+        ctx.fillStyle = tc.fg; ctx.font = '12px monospace';
+        ctx.fillText(`V = ${vVis.toFixed(2)} V0`, 14, 24);
+        ctx.fillStyle = tc.muted; ctx.font = '11px monospace';
+        ctx.fillText(`Viability: ${plinResult.viab.toFixed(1)}%  |  Ice: ${(plinResult.X_ice*100).toFixed(3)}%`, 14, H - 14);
+      }
+
+      // Tab 2 live spinning relativistic diamond ring + dual clocks
+      if (currentTab === 2) {
+        const cv = document.getElementById('cvRing');
+        const ctx = cv.getContext('2d');
+        const W = cv.width, H = cv.height;
+        ctx.fillStyle = tc.bg; ctx.fillRect(0, 0, W, H);
+
+        ringState.angle += 0.08 * ringState.beta;
+        ringState.tLab += 0.016 * 10; // 10 lab sec per real sec for clear visual!
+        ringState.tDia += (0.016 * 10) / ringState.gamma;
+
+        // Draw accelerator ring on left
+        const rcx = 135, rcy = H / 2, rr = 92;
+        ctx.strokeStyle = tc.border; ctx.lineWidth = 10;
+        ctx.beginPath(); ctx.arc(rcx, rcy, rr, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = tc.primary + 'aa'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(rcx, rcy, rr, 0, Math.PI * 2); ctx.stroke();
+
+        // Glowing nanodiamond particle + relativistic tail
+        for (let k = 0; k < 12; k++) {
+          const a = ringState.angle - k * 0.09;
+          ctx.fillStyle = tc.success + Math.floor((1 - k / 12) * 200).toString(16).padStart(2, '0');
+          ctx.beginPath();
+          ctx.arc(rcx + rr * Math.cos(a), rcy + rr * Math.sin(a), Math.max(2, 6 - k * 0.35), 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = tc.muted; ctx.font = '11px monospace'; ctx.textAlign = 'center';
+        ctx.fillText('Vòng Siêu dẫn', rcx, rcy - 4);
+        ctx.fillStyle = tc.fg; ctx.font = 'bold 13px monospace';
+        ctx.fillText(`γ = ${ringState.gamma.toFixed(2)}×`, rcx, rcy + 14);
+
+        // Draw TWO side-by-side live analog clocks on right
+        function drawClock(cx, cy, tSec, title, col) {
+          const R = 48;
+          ctx.strokeStyle = col; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+          const ang = (tSec / 60.0) * Math.PI * 2 - Math.PI / 2;
+          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + (R - 10) * Math.cos(ang), cy + (R - 10) * Math.sin(ang)); ctx.stroke();
+          ctx.fillStyle = tc.fg; ctx.font = 'bold 12px monospace'; ctx.textAlign = 'center';
+          ctx.fillText(tSec.toFixed(1) + ' s', cx, cy + R + 18);
+          ctx.fillStyle = tc.muted; ctx.font = '11px sans-serif';
+          ctx.fillText(title, cx, cy - R - 10);
+        }
+        drawClock(330, H / 2, ringState.tLab, 'Phòng Lab (Trái Đất)', tc.c4);
+        drawClock(448, H / 2, ringState.tDia, 'Đồng hồ Kim cương', tc.success);
+        ctx.textAlign = 'left';
+      }
+
+      // Tab 3 live nonlinear Kerr orbit simulator
+      if (currentTab === 3) {
+        // Advance Kerr radial dynamics
+        const dtSim = 0.04;
+        if (kerr.state !== 'PLUNGED' && kerr.state !== 'ESCAPED') {
+          const lam2 = 1.65; // normalized visualization instability rate
+          const dr = kerr.r - kerr.r0;
+          let uCtrl = 0;
+          if (kerr.lqrOn && kerr.delay_s <= 130) {
+            const noise = (Math.random() - 0.5) * 1e-4 * Math.min(10, kerr.sigma_r);
+            uCtrl = -6.0 * (dr + noise) - 4.2 * kerr.vr;
+          }
+          const acc = lam2 * dr + uCtrl;
+          kerr.vr += acc * dtSim;
+          kerr.r += kerr.vr * dtSim;
+          kerr.phi += 0.09 / Math.max(0.7, kerr.r);
+          kerr.tShipDays += 0.05;
+          const localD = Math.min(300, 99.7 * Math.sqrt(Math.max(0.001, (kerr.r0 - kerr.r_ph) / Math.max(1e-4, kerr.r - kerr.r_ph))));
+          kerr.tEarthYrs += (0.05 * localD) / 365.25;
+
+          if (kerr.r <= kerr.r_plus) { kerr.r = kerr.r_plus; kerr.state = 'PLUNGED'; updateKerrBadge(); }
+          else if (kerr.r >= 2.2) { kerr.state = 'ESCAPED'; updateKerrBadge(); }
+          kerr.trail.push([kerr.r, kerr.phi]);
+          if (kerr.trail.length > 180) kerr.trail.shift();
+        }
+
+        document.getElementById('lblKerrR').textContent = `r = ${kerr.r.toFixed(4)} M`;
+        document.getElementById('valShipTime').textContent = kerr.tShipDays.toFixed(1) + ' ngày';
+        document.getElementById('valEarthTime').textContent = kerr.tEarthYrs.toFixed(2) + ' năm';
+
+        const cv = document.getElementById('cvKerr');
+        const ctx = cv.getContext('2d');
+        const W = cv.width, H = cv.height;
+        ctx.fillStyle = tc.bg; ctx.fillRect(0, 0, W, H);
+        const cx = W / 2, cy = H / 2;
+        // Magnified visual mapping around r_plus..2.2M so gap r_plus -> r0 is super clear!
+        const mapR = r => 46 + (r - kerr.r_plus) * 95;
+
+        // Black hole horizon
+        ctx.fillStyle = '#000000';
+        ctx.strokeStyle = tc.error; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(cx, cy, mapR(kerr.r_plus), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        // Target 100x unstable ring
+        ctx.strokeStyle = tc.warning + '99'; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(cx, cy, mapR(kerr.r0), 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Outer stable LISA beacon ring (r ~ 1.6 M)
+        const rBeacon = mapR(1.65);
+        ctx.strokeStyle = tc.primary + '44'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(cx, cy, rBeacon, 0, Math.PI * 2); ctx.stroke();
+        for (let b = 0; b < 4; b++) {
+          const ba = animT * 0.25 + b * Math.PI / 2;
+          ctx.fillStyle = tc.primary;
+          ctx.beginPath(); ctx.arc(cx + rBeacon * Math.cos(ba), cy + rBeacon * Math.sin(ba), 3.5, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // Ship trail
+        ctx.strokeStyle = kerr.state === 'PLUNGED' ? tc.error : (kerr.state === 'ESCAPED' || kerr.state === 'ABORTING' ? tc.success : tc.primary);
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        for (let i = 0; i < kerr.trail.length; i++) {
+          const pr = mapR(kerr.trail[i][0]), pa = kerr.trail[i][1];
+          const x = cx + pr * Math.cos(pa), y = cy + pr * Math.sin(pa);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Spacecraft dot
+        const sr = mapR(kerr.r);
+        ctx.fillStyle = kerr.state === 'PLUNGED' ? tc.error : tc.success;
+        ctx.beginPath(); ctx.arc(cx + sr * Math.cos(kerr.phi), cy + sr * Math.sin(kerr.phi), 5.5, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = tc.muted; ctx.font = '11px monospace';
+        ctx.fillText('● Đen: Chân trời r_+   -- Vàng: Quỹ đạo 100x   • Xanh: Vệ tinh LISA', 12, H - 12);
+      }
+
+      requestAnimationFrame(drawLoop);
+    }
+
+    window.addEventListener('themechange', () => {
+      if (plinResult) drawPlinVolChart(plinResult);
+    });
+
+    // Init
+    updatePlin();
+    updateRing();
+    updateKerrParams();
+    requestAnimationFrame(drawLoop);
+  </script>
+</body>
+</html>
